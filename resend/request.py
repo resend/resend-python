@@ -140,9 +140,13 @@ class Request(Generic[T]):
         # fall back to 500 if the status looks successful but the body is not.
         error_code = status_code if status_code >= 400 else 500
 
-        content_type = {k.lower(): v for k, v in resp_headers.items()}.get(
-            "content-type", ""
-        )
+        normalized_headers = {k.lower(): v for k, v in resp_headers.items()}
+        if status_code == 429 and "retry-after" in normalized_headers:
+            self._response_headers.setdefault(
+                "retry-after", normalized_headers["retry-after"]
+            )
+
+        content_type = normalized_headers.get("content-type", "")
 
         if "application/json" not in content_type:
             raise_for_code_and_type(
