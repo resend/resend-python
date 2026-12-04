@@ -1,7 +1,10 @@
+from unittest.mock import create_autospec
+
 import pytest
 
 import resend
 from resend.exceptions import NoContentError
+from resend.http_client_async import AsyncHTTPClient
 from tests.conftest import AsyncResendBaseTest
 
 # flake8: noqa
@@ -146,3 +149,24 @@ class TestResendEventsAsync(AsyncResendBaseTest):
         self.set_mock_json(None)
         with pytest.raises(NoContentError):
             _ = await resend.Events.list_async()
+
+
+async def test_events_send_async_sends_the_idempotency_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = create_autospec(AsyncHTTPClient, instance=True)
+    client.request.return_value = (
+        b'{"object": "event", "event": "order.created"}',
+        202,
+        {"Content-Type": "application/json"},
+    )
+    monkeypatch.setattr(resend, "api_key", "re_123")
+    monkeypatch.setattr(resend, "default_async_http_client", client)
+
+    resp = await resend.Events.send_async(
+        {"event": "order.created", "email": "ana@example.com"},
+        {"idempotency_key": "order/123"},
+    )
+    assert resp["event"] == "order.created"
+    _, kwargs = client.request.call_args
+    assert kwargs["headers"]["Idempotency-Key"] == "order/123"
