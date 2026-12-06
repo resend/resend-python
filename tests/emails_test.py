@@ -53,6 +53,8 @@ class TestResendEmail(ResendBaseTest):
                 "cc": [None],
                 "reply_to": [None],
                 "last_event": "delivered",
+                "scheduled_at": None,
+                "tags": [{"name": "category", "value": "confirm_email"}],
             }
         )
 
@@ -61,6 +63,9 @@ class TestResendEmail(ResendBaseTest):
         )
         assert email["id"] == "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
         assert email["message_id"] == "<111-222-333@email.example.com>"
+        assert email["object"] == "email"
+        assert email["scheduled_at"] is None
+        assert email["tags"] == [{"name": "category", "value": "confirm_email"}]
 
     def test_should_get_email_raise_exception_when_no_content(self) -> None:
         self.set_mock_json(None)
