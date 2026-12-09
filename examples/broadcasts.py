@@ -74,7 +74,7 @@ if retrieved["status"] == "draft":
 else:
     print("Broadcast is not in draft status, cannot remove it.\n")
 
-list_response: resend.Broadcasts.ListResponse = resend.Broadcasts.list()
+list_response: resend.Broadcasts.ListResponse = resend.Broadcasts.list({"limit": 10})
 print("List of broadcasts !\n")
 print(f"Found {len(list_response['data'])} broadcasts")
 print(f"Has more broadcasts: {list_response['has_more']}")
@@ -92,6 +92,10 @@ if list_response["data"]:
     print(f"Has more broadcasts: {paginated_broadcasts['has_more']}")
 else:
     print("No broadcasts available for pagination example")
+
+print("\n--- Iterating every broadcast with list_all ---")
+for listed_broadcast in resend.Broadcasts.list_all():
+    print(listed_broadcast["id"])
 
 print("\n--- Clicked links ---")
 clicked_links: resend.Broadcasts.ListClickedLinksResponse = (

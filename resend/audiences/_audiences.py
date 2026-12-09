@@ -1,9 +1,11 @@
 import warnings
-from typing import List, Optional
+from typing import AsyncIterator, Iterator, List, Optional
 
 from typing_extensions import NotRequired, TypedDict
 
 from resend._base_response import BaseResponse
+from resend.pagination_helper import (ListAllParams, iterate_pages,
+                                      iterate_pages_async)
 from resend.segments._segments import Segments
 
 from ._audience import Audience
@@ -153,6 +155,29 @@ class Audiences:
         return Segments.list(params)
 
     @classmethod
+    def list_all(cls, params: Optional[ListAllParams] = None) -> Iterator[Audience]:
+        """
+        Iterate over every audience, fetching pages lazily.
+        see more: https://resend.com/docs/api-reference/pagination
+
+        Args:
+            params (Optional[ListAllParams]): Optional parameters
+                - limit: Page size (max 100, min 1). Defaults to 100.
+
+        Returns:
+            Iterator[Audience]: An iterator over all audience objects
+
+        .. deprecated::
+            Use Segments.list_all() instead. Audiences is now an alias for Segments.
+        """
+        warnings.warn(
+            "Audiences is deprecated. Use Segments instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return iterate_pages(Segments.list, params)
+
+    @classmethod
     def get(cls, id: str) -> Audience:
         """
         Retrieve a single audience.
@@ -239,6 +264,32 @@ class Audiences:
             stacklevel=2,
         )
         return await Segments.list_async(params)
+
+    @classmethod
+    def list_all_async(
+        cls, params: Optional[ListAllParams] = None
+    ) -> AsyncIterator[Audience]:
+        """
+        Iterate over every audience, fetching pages lazily (async).
+        Use with `async for`.
+        see more: https://resend.com/docs/api-reference/pagination
+
+        Args:
+            params (Optional[ListAllParams]): Optional parameters
+                - limit: Page size (max 100, min 1). Defaults to 100.
+
+        Returns:
+            AsyncIterator[Audience]: An async iterator over all audience objects
+
+        .. deprecated::
+            Use Segments.list_all_async() instead. Audiences is now an alias for Segments.
+        """
+        warnings.warn(
+            "Audiences is deprecated. Use Segments instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return iterate_pages_async(Segments.list_async, params)
 
     @classmethod
     async def get_async(cls, id: str) -> Audience:

@@ -1,10 +1,13 @@
-from typing import Any, Dict, List, Optional, Union, cast
+from typing import (Any, AsyncIterator, Dict, Iterator, List, Optional, Union,
+                    cast)
 
 from typing_extensions import NotRequired, TypedDict
 
 from resend import request
 from resend._base_response import BaseResponse
-from resend.pagination_helper import PaginationHelper
+from resend.pagination_helper import (ListAllParams, PaginationHelper,
+                                      iterate_pages, iterate_pages_async,
+                                      warn_list_without_limit)
 
 from ._broadcast import Broadcast
 from ._broadcast_recipient import (BroadcastRecipient,
@@ -501,7 +504,14 @@ class Broadcasts:
 
         Returns:
             ListResponse: A list of broadcast objects
+
+        .. deprecated::
+            Calling without `limit` is deprecated. From March 9, 2027 the API
+            requires `limit`. Pass `limit`, or use Broadcasts.list_all().
         """
+        warn_list_without_limit(
+            "resend.Broadcasts.list", "resend.Broadcasts.list_all", params
+        )
         base_path = "/broadcasts"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -509,6 +519,21 @@ class Broadcasts:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
+
+    @classmethod
+    def list_all(cls, params: Optional[ListAllParams] = None) -> Iterator[Broadcast]:
+        """
+        Iterate over every broadcast, fetching pages lazily.
+        see more: https://resend.com/docs/api-reference/pagination
+
+        Args:
+            params (Optional[ListAllParams]): Optional parameters
+                - limit: Page size (max 100, min 1). Defaults to 100.
+
+        Returns:
+            Iterator[Broadcast]: An iterator over all broadcast objects
+        """
+        return iterate_pages(cls.list, params)
 
     @classmethod
     def get(cls, id: str) -> Broadcast:
@@ -698,7 +723,14 @@ class Broadcasts:
 
         Returns:
             ListResponse: A list of broadcast objects
+
+        .. deprecated::
+            Calling without `limit` is deprecated. From March 9, 2027 the API
+            requires `limit`. Pass `limit`, or use Broadcasts.list_all_async().
         """
+        warn_list_without_limit(
+            "resend.Broadcasts.list_async", "resend.Broadcasts.list_all_async", params
+        )
         base_path = "/broadcasts"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -706,6 +738,24 @@ class Broadcasts:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
+
+    @classmethod
+    def list_all_async(
+        cls, params: Optional[ListAllParams] = None
+    ) -> AsyncIterator[Broadcast]:
+        """
+        Iterate over every broadcast, fetching pages lazily (async).
+        Use with `async for`.
+        see more: https://resend.com/docs/api-reference/pagination
+
+        Args:
+            params (Optional[ListAllParams]): Optional parameters
+                - limit: Page size (max 100, min 1). Defaults to 100.
+
+        Returns:
+            AsyncIterator[Broadcast]: An async iterator over all broadcast objects
+        """
+        return iterate_pages_async(cls.list_async, params)
 
     @classmethod
     async def get_async(cls, id: str) -> Broadcast:

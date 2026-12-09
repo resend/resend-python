@@ -44,7 +44,9 @@ cont_by_email: resend.Contact = resend.Contacts.get(
 print("Retrieved contact by Email")
 print(cont_by_email)
 
-contacts: resend.Contacts.ListResponse = resend.Contacts.list(audience_id=audience_id)
+contacts: resend.Contacts.ListResponse = resend.Contacts.list(
+    audience_id=audience_id, params={"limit": 10}
+)
 print("List of contacts")
 print(f"Found {len(contacts['data'])} contacts")
 print(f"Has more contacts: {contacts['has_more']}")
@@ -64,6 +66,10 @@ if contacts["data"]:
     print(f"Has more contacts: {paginated_contacts['has_more']}")
 else:
     print("No contacts available for pagination example")
+
+print("\n--- Iterating every contact with list_all ---")
+for c in resend.Contacts.list_all(audience_id=audience_id):
+    print(c["email"])
 
 print("\n--- Contact Topics Examples ---")
 

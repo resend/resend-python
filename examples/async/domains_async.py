@@ -40,7 +40,9 @@ async def main() -> None:
     )
     print(f"Updated domain: {updated_domain['id']}")
 
-    domains: resend.Domains.ListResponse = await resend.Domains.list_async()
+    domains: resend.Domains.ListResponse = await resend.Domains.list_async(
+        {"limit": 10}
+    )
     if not domains:
         print("No domains found")
     for d in domains["data"]:

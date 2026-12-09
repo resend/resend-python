@@ -29,7 +29,7 @@ updated_segment: resend.Segments.UpdateSegmentResponse = resend.Segments.update(
 print(f"\n✓ Updated segment: {updated_segment['id']}")
 
 # List all segments
-segments: resend.Segments.ListResponse = resend.Segments.list()
+segments: resend.Segments.ListResponse = resend.Segments.list({"limit": 10})
 print(f"\n✓ List of segments: {[s['name'] for s in segments['data']]}")
 print(f"  Has more: {segments['has_more']}")
 
@@ -43,6 +43,10 @@ if segments["data"]:
         params=paginated_params
     )
     print(f"\n✓ Paginated results: {len(paginated_segments['data'])} segments")
+
+# Iterate every segment, fetching pages lazily
+for s in resend.Segments.list_all():
+    print(f"  - {s['name']}")
 
 # First, create a contact (using the legacy audience_id approach)
 # Note: Contacts API still uses audience_id, not segment_id

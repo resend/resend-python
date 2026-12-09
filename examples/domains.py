@@ -37,7 +37,7 @@ updated_domain: resend.Domains.UpdateDomainResponse = resend.Domains.update(
 )
 print(f"Updated domain: {updated_domain['id']}")
 
-domains: resend.Domains.ListResponse = resend.Domains.list()
+domains: resend.Domains.ListResponse = resend.Domains.list({"limit": 10})
 print(f"Found {len(domains['data'])} domains")
 print(f"Has more domains: {domains['has_more']}")
 if not domains["data"]:
@@ -58,6 +58,10 @@ if domains["data"]:
     print(f"Has more domains: {paginated_domains['has_more']}")
 else:
     print("No domains available for pagination example")
+
+print("\n--- Iterating every domain with list_all ---")
+for listed_domain in resend.Domains.list_all():
+    print(listed_domain["name"])
 
 verified_domain: resend.Domains.VerifyDomainResponse = resend.Domains.verify(
     domain_id=domain["id"]

@@ -23,7 +23,7 @@ update_params: resend.ApiKeys.UpdateParams = {
 updated_key: resend.ApiKeys.UpdateApiKeyResponse = resend.ApiKeys.update(update_params)
 print(f"Updated api key: {updated_key['id']}")
 
-keys: resend.ApiKeys.ListResponse = resend.ApiKeys.list()
+keys: resend.ApiKeys.ListResponse = resend.ApiKeys.list({"limit": 10})
 for key in keys["data"]:
     print(key["id"])
     print(key["name"])
@@ -42,6 +42,10 @@ if keys["data"]:
     print(f"Has more keys: {paginated_keys['has_more']}")
 else:
     print("No keys available for pagination example")
+
+print("\n--- Iterating every key with list_all ---")
+for listed_key in resend.ApiKeys.list_all():
+    print(listed_key["name"])
 
 if len(keys["data"]) > 0:
     resend.ApiKeys.remove(api_key_id=keys["data"][0]["id"])
