@@ -87,6 +87,23 @@ class Events:
         Key/value pairs to include with the event.
         """
 
+    class SendOptions(TypedDict):
+        """
+        SendOptions is the class that wraps the options for the send method.
+
+        Attributes:
+            idempotency_key (NotRequired[str]): Unique key that ensures the same event is not processed multiple times.
+            Allows for safe retries without starting duplicate Automation runs.
+            If provided, will be sent as the `Idempotency-Key` header.
+        """
+
+        idempotency_key: NotRequired[str]
+        """
+        Unique key that ensures the same event is not processed multiple times.
+        Allows for safe retries without starting duplicate Automation runs.
+        If provided, will be sent as the `Idempotency-Key` header.
+        """
+
     class ListParams(TypedDict):
         """
         ListParams is the class that wraps the parameters for the list method.
@@ -286,7 +303,11 @@ class Events:
         return resp
 
     @classmethod
-    def send(cls, params: "Events.SendParams") -> "Events.SendResponse":
+    def send(
+        cls,
+        params: "Events.SendParams",
+        options: Optional["Events.SendOptions"] = None,
+    ) -> "Events.SendResponse":
         """
         Send an event for a contact.
         see more: https://resend.com/docs/api-reference/events/send-event
@@ -294,13 +315,17 @@ class Events:
         Args:
             params (SendParams): The event send parameters.
                 Exactly one of contact_id or email must be provided.
+            options (Optional[SendOptions]): The send options, ie: idempotency_key
 
         Returns:
             SendResponse: The send event response
         """
         path = "/events/send"
         resp = request.Request[Events.SendResponse](
-            path=path, params=cast(Dict[Any, Any], params), verb="post"
+            path=path,
+            params=cast(Dict[Any, Any], params),
+            verb="post",
+            options=cast(Dict[Any, Any], options),
         ).perform_with_content()
         return resp
 
@@ -407,7 +432,11 @@ class Events:
         return resp
 
     @classmethod
-    async def send_async(cls, params: "Events.SendParams") -> "Events.SendResponse":
+    async def send_async(
+        cls,
+        params: "Events.SendParams",
+        options: Optional["Events.SendOptions"] = None,
+    ) -> "Events.SendResponse":
         """
         Send an event for a contact (async).
         see more: https://resend.com/docs/api-reference/events/send-event
@@ -415,13 +444,17 @@ class Events:
         Args:
             params (SendParams): The event send parameters.
                 Exactly one of contact_id or email must be provided.
+            options (Optional[SendOptions]): The send options, ie: idempotency_key
 
         Returns:
             SendResponse: The send event response
         """
         path = "/events/send"
         resp = await AsyncRequest[Events.SendResponse](
-            path=path, params=cast(Dict[Any, Any], params), verb="post"
+            path=path,
+            params=cast(Dict[Any, Any], params),
+            verb="post",
+            options=cast(Dict[Any, Any], options),
         ).perform_with_content()
         return resp
 

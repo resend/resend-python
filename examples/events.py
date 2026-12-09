@@ -71,13 +71,15 @@ sent: resend.Events.SendResponse = resend.Events.send(
 )
 print(f"Sent event: {sent['event']}")
 
-# --- Send event with email ---
-print("\n--- Send event with email ---")
+# --- Send event with email and an idempotency key ---
+print("\n--- Send event with email and an idempotency key ---")
+send_options: resend.Events.SendOptions = {"idempotency_key": "user-signed-up/123"}
 sent_email: resend.Events.SendResponse = resend.Events.send(
     {
         "event": "user.signed_up",
         "email": "test-events@example.com",
-    }
+    },
+    send_options,
 )
 print(f"Sent event: {sent_email['event']}")
 

@@ -1,4 +1,8 @@
+from unittest import TestCase
+from unittest.mock import create_autospec
+
 import resend
+from resend import HTTPClient
 from tests.conftest import ResendBaseTest
 
 # flake8: noqa
@@ -243,3 +247,35 @@ class TestResendEvents(ResendBaseTest):
         events = resend.Events.list(params=params)
         assert events["has_more"] is True
         assert len(events["data"]) == 1
+
+
+class TestResendEventsSendRequest(TestCase):
+    def setUp(self) -> None:
+        resend.api_key = "re_123"
+        self.mock_client = create_autospec(HTTPClient, instance=True)
+        self.mock_client.name = "mock"
+        self.mock_client.request.return_value = (
+            b'{"object": "event", "event": "order.created"}',
+            202,
+            {"Content-Type": "application/json"},
+        )
+        self.previous_http_client = resend.default_http_client
+        resend.default_http_client = self.mock_client
+
+    def tearDown(self) -> None:
+        resend.default_http_client = self.previous_http_client
+
+    def test_events_send_sends_the_idempotency_key(self) -> None:
+        params: resend.Events.SendParams = {
+            "event": "order.created",
+            "email": "ana@example.com",
+        }
+        options: resend.Events.SendOptions = {"idempotency_key": "order/123"}
+        resend.Events.send(params, options)
+        _, kwargs = self.mock_client.request.call_args
+        assert kwargs["headers"]["Idempotency-Key"] == "order/123"
+        assert kwargs["json"] == params
+
+        resend.Events.send(params)
+        _, kwargs = self.mock_client.request.call_args
+        assert "Idempotency-Key" not in kwargs["headers"]
