@@ -1,6 +1,8 @@
-from typing import List, Union
+from typing import List, Optional, Union
 
-from typing_extensions import TypedDict
+from typing_extensions import NotRequired, TypedDict
+
+from resend.emails._tag import Tag
 
 # Uses functional typed dict syntax here in order to support "from" reserved keyword
 _FromParam = TypedDict(
@@ -56,6 +58,18 @@ class _EmailDefaultAttrs(_FromParam):
     """
     The last event of the email.
     """
+    object: NotRequired[str]
+    """
+    The object type: email. Not present on items returned by list.
+    """
+    scheduled_at: NotRequired[Optional[str]]
+    """
+    When the email is scheduled to be sent, or None if it is not scheduled.
+    """
+    tags: NotRequired[List[Tag]]
+    """
+    The tags attached to the email. Not present on items returned by list.
+    """
 
 
 class Email(_EmailDefaultAttrs):
@@ -75,4 +89,7 @@ class Email(_EmailDefaultAttrs):
         cc (Union[List[str], str]): Cc
         reply_to (Union[List[str], str]): Reply to
         last_event (str): The last event of the email.
+        object (NotRequired[str]): The object type: email.
+        scheduled_at (NotRequired[Optional[str]]): When the email is scheduled to be sent.
+        tags (NotRequired[List[Tag]]): The tags attached to the email.
     """
