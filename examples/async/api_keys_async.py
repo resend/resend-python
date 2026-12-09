@@ -32,9 +32,8 @@ async def main() -> None:
         print(k["name"])
         print(k["created_at"])
 
-    if len(keys["data"]) > 0:
-        await resend.ApiKeys.remove_async(api_key_id=keys["data"][0]["id"])
-        print(f"Removed api key: {keys['data'][0]['id']}")
+    await resend.ApiKeys.remove_async(api_key_id=key["id"])
+    print(f"Removed api key: {key['id']}")
 
 
 if __name__ == "__main__":
