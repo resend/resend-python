@@ -16,20 +16,20 @@ def _page(ids: List[str], has_more: bool) -> Dict[str, Any]:
     }
 
 
-class TestListWithoutLimitDeprecation(ResendBaseTest):
+class TestListWithoutLimitWarning(ResendBaseTest):
     def setUp(self) -> None:
         super().setUp()
         pagination_helper._warned_list_without_limit.clear()
         self.set_mock_json(_page([], False))
 
-    def _deprecations(self, fn: Callable[[], Any]) -> List[warnings.WarningMessage]:
+    def _limit_notices(self, fn: Callable[[], Any]) -> List[warnings.WarningMessage]:
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             fn()
         return [
             w
             for w in caught
-            if issubclass(w.category, DeprecationWarning)
+            if issubclass(w.category, FutureWarning)
             and "without `limit`" in str(w.message)
         ]
 
@@ -42,41 +42,41 @@ class TestListWithoutLimitDeprecation(ResendBaseTest):
             "resend.Contacts.list": lambda: resend.Contacts.list(segment_id="seg_1"),
         }
         for method, fn in calls.items():
-            caught = self._deprecations(fn)
+            caught = self._limit_notices(fn)
             assert len(caught) == 1, method
             assert f"{method}()" in str(caught[0].message)
             assert "March 9, 2027" in str(caught[0].message)
             assert caught[0].filename == __file__
 
     def test_request_is_unchanged_without_limit(self) -> None:
-        self._deprecations(lambda: resend.Domains.list())
+        self._limit_notices(lambda: resend.Domains.list())
         assert self.mock.call_args.kwargs["url"].endswith("/domains")
 
     def test_warns_once_per_method(self) -> None:
-        assert len(self._deprecations(lambda: resend.Domains.list())) == 1
-        assert len(self._deprecations(lambda: resend.Domains.list())) == 0
+        assert len(self._limit_notices(lambda: resend.Domains.list())) == 1
+        assert len(self._limit_notices(lambda: resend.Domains.list())) == 0
 
     def test_audiences_list_warns_without_limit(self) -> None:
-        assert len(self._deprecations(lambda: resend.Audiences.list())) == 1
+        assert len(self._limit_notices(lambda: resend.Audiences.list())) == 1
 
     def test_contacts_list_with_audience_warns_without_limit(self) -> None:
-        caught = self._deprecations(lambda: resend.Contacts.list(audience_id="aud_1"))
+        caught = self._limit_notices(lambda: resend.Contacts.list(audience_id="aud_1"))
         assert len(caught) == 1
 
     def test_does_not_warn_with_limit(self) -> None:
-        assert self._deprecations(lambda: resend.ApiKeys.list({"limit": 10})) == []
-        assert self._deprecations(lambda: resend.Broadcasts.list({"limit": 10})) == []
-        assert self._deprecations(lambda: resend.Domains.list({"limit": 10})) == []
-        assert self._deprecations(lambda: resend.Segments.list({"limit": 10})) == []
+        assert self._limit_notices(lambda: resend.ApiKeys.list({"limit": 10})) == []
+        assert self._limit_notices(lambda: resend.Broadcasts.list({"limit": 10})) == []
+        assert self._limit_notices(lambda: resend.Domains.list({"limit": 10})) == []
+        assert self._limit_notices(lambda: resend.Segments.list({"limit": 10})) == []
         assert (
-            self._deprecations(
+            self._limit_notices(
                 lambda: resend.Contacts.list(segment_id="seg_1", params={"limit": 10})
             )
             == []
         )
 
     def test_global_contacts_list_does_not_warn(self) -> None:
-        assert self._deprecations(lambda: resend.Contacts.list()) == []
+        assert self._limit_notices(lambda: resend.Contacts.list()) == []
 
 
 class TestListAll(ResendBaseTest):
@@ -94,7 +94,7 @@ class TestListAll(ResendBaseTest):
             _page(["d5"], False),
         ]
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error", FutureWarning)
             ids = [d["id"] for d in resend.Domains.list_all({"limit": 2})]
 
         assert ids == ["d1", "d2", "d3", "d4", "d5"]

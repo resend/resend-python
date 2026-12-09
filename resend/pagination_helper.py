@@ -8,7 +8,7 @@ from typing_extensions import NotRequired, TypedDict
 PAGINATION_DOCS_URL = "https://resend.com/docs/api-reference/pagination"
 DEFAULT_LIST_ALL_LIMIT = 100
 
-# Methods that already emitted the "list without limit" deprecation warning
+# Methods that already emitted the "list without limit" notice
 _warned_list_without_limit: Set[str] = set()
 
 
@@ -55,8 +55,8 @@ def warn_list_without_limit(
     method: str, auto_pager: str, params: Optional[Mapping[str, Any]]
 ) -> None:
     """
-    Emit a DeprecationWarning (once per process per method) when a list
-    endpoint that will require `limit` is called without it.
+    Emit a FutureWarning (once per process per method) when a list endpoint
+    whose no-`limit` behavior changes on March 9, 2027 is called without it.
     """
     if params and params.get("limit") is not None:
         return
@@ -64,11 +64,11 @@ def warn_list_without_limit(
         return
     _warned_list_without_limit.add(method)
     warnings.warn(
-        f"Calling {method}() without `limit` is deprecated. "
-        "From March 9, 2027 the API requires `limit` and returns an error without it. "
-        f"Pass `limit` (1-100), or use {auto_pager}() to fetch every item. "
-        f"See {PAGINATION_DOCS_URL}",
-        DeprecationWarning,
+        f"From March 9, 2027, calling {method}() without `limit` returns only "
+        "the first 100 items (check `has_more`) instead of every item. "
+        f"Pass `limit` and page with `after`, or use {auto_pager}() to fetch "
+        f"every item. See {PAGINATION_DOCS_URL}",
+        FutureWarning,
         stacklevel=3,
     )
 

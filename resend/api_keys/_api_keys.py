@@ -198,10 +198,6 @@ class ApiKeys:
 
         Returns:
             ListResponse: A list of API key objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use ApiKeys.list_all().
         """
         warn_list_without_limit(
             "resend.ApiKeys.list", "resend.ApiKeys.list_all", params
@@ -297,10 +293,6 @@ class ApiKeys:
 
         Returns:
             ListResponse: A list of API key objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use ApiKeys.list_all_async().
         """
         warn_list_without_limit(
             "resend.ApiKeys.list_async", "resend.ApiKeys.list_all_async", params

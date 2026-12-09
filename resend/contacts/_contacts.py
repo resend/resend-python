@@ -310,11 +310,6 @@ class Contacts:
 
         Returns:
             ListResponse: A list of contact objects
-
-        .. deprecated::
-            Listing the contacts of a segment or audience without `limit` is
-            deprecated. From March 9, 2027 the API requires `limit`. Pass `limit`,
-            or use Contacts.list_all().
         """
         if segment_id or audience_id:
             warn_list_without_limit(
@@ -520,11 +515,6 @@ class Contacts:
 
         Returns:
             ListResponse: A list of contact objects
-
-        .. deprecated::
-            Listing the contacts of a segment or audience without `limit` is
-            deprecated. From March 9, 2027 the API requires `limit`. Pass `limit`,
-            or use Contacts.list_all_async().
         """
         if segment_id or audience_id:
             warn_list_without_limit(

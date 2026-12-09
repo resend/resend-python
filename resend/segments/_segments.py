@@ -170,10 +170,6 @@ class Segments:
 
         Returns:
             ListResponse: A list of segment objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use Segments.list_all().
         """
         warn_list_without_limit(
             "resend.Segments.list", "resend.Segments.list_all", params
@@ -286,10 +282,6 @@ class Segments:
 
         Returns:
             ListResponse: A list of segment objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use Segments.list_all_async().
         """
         warn_list_without_limit(
             "resend.Segments.list_async", "resend.Segments.list_all_async", params

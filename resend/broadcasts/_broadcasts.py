@@ -504,10 +504,6 @@ class Broadcasts:
 
         Returns:
             ListResponse: A list of broadcast objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use Broadcasts.list_all().
         """
         warn_list_without_limit(
             "resend.Broadcasts.list", "resend.Broadcasts.list_all", params
@@ -723,10 +719,6 @@ class Broadcasts:
 
         Returns:
             ListResponse: A list of broadcast objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use Broadcasts.list_all_async().
         """
         warn_list_without_limit(
             "resend.Broadcasts.list_async", "resend.Broadcasts.list_all_async", params

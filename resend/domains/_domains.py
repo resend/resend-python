@@ -322,10 +322,6 @@ class Domains:
 
         Returns:
             ListResponse: A list of domain objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use Domains.list_all().
         """
         warn_list_without_limit(
             "resend.Domains.list", "resend.Domains.list_all", params
@@ -460,10 +456,6 @@ class Domains:
 
         Returns:
             ListResponse: A list of domain objects
-
-        .. deprecated::
-            Calling without `limit` is deprecated. From March 9, 2027 the API
-            requires `limit`. Pass `limit`, or use Domains.list_all_async().
         """
         warn_list_without_limit(
             "resend.Domains.list_async", "resend.Domains.list_all_async", params

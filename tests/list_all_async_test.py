@@ -20,14 +20,13 @@ def _page(ids: List[str], has_more: bool) -> Dict[str, Any]:
     }
 
 
-def _limit_deprecations(
+def _limit_notices(
     caught: List[warnings.WarningMessage],
 ) -> List[warnings.WarningMessage]:
     return [
         w
         for w in caught
-        if issubclass(w.category, DeprecationWarning)
-        and "without `limit`" in str(w.message)
+        if issubclass(w.category, FutureWarning) and "without `limit`" in str(w.message)
     ]
 
 
@@ -45,7 +44,7 @@ class TestListAllAsync(AsyncResendBaseTest):
             warnings.simplefilter("always")
             await resend.Broadcasts.list_async()
             await resend.Broadcasts.list_async()
-        found = _limit_deprecations(caught)
+        found = _limit_notices(caught)
         assert len(found) == 1
         assert "resend.Broadcasts.list_async()" in str(found[0].message)
         assert "resend.Broadcasts.list_all_async()" in str(found[0].message)
@@ -60,7 +59,7 @@ class TestListAllAsync(AsyncResendBaseTest):
             await resend.Domains.list_async()
             await resend.Segments.list_async()
             await resend.Contacts.list_async(segment_id="seg_1")
-        assert len(_limit_deprecations(caught)) == 4
+        assert len(_limit_notices(caught)) == 4
 
     async def test_list_async_does_not_warn_with_limit(self) -> None:
         self.set_mock_json(_page([], False))
@@ -72,7 +71,7 @@ class TestListAllAsync(AsyncResendBaseTest):
             await resend.Segments.list_async({"limit": 5})
             await resend.Contacts.list_async(segment_id="seg_1", params={"limit": 5})
             await resend.Contacts.list_async()
-        assert _limit_deprecations(caught) == []
+        assert _limit_notices(caught) == []
 
     async def test_list_all_async_walks_pages(self) -> None:
         self.mock.side_effect = [
@@ -81,7 +80,7 @@ class TestListAllAsync(AsyncResendBaseTest):
             _page(["s5"], False),
         ]
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            warnings.simplefilter("error", FutureWarning)
             ids = [s["id"] async for s in resend.Segments.list_all_async({"limit": 2})]
 
         assert ids == ["s1", "s2", "s3", "s4", "s5"]
