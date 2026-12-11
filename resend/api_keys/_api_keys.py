@@ -1,13 +1,11 @@
-from typing import Any, AsyncIterator, Dict, Iterator, List, Optional, cast
+from typing import Any, Dict, List, Optional, cast
 
 from typing_extensions import NotRequired, TypedDict
 
 from resend import request
 from resend._base_response import BaseResponse
 from resend.api_keys._api_key import ApiKey
-from resend.pagination_helper import (ListAllParams, PaginationHelper,
-                                      iterate_pages, iterate_pages_async,
-                                      warn_list_without_limit)
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 # Async imports (optional - only available with pip install resend[async])
 try:
@@ -199,9 +197,7 @@ class ApiKeys:
         Returns:
             ListResponse: A list of API key objects
         """
-        warn_list_without_limit(
-            "resend.ApiKeys.list", "resend.ApiKeys.list_all", params
-        )
+        warn_list_without_limit("resend.ApiKeys.list", params)
         base_path = "/api-keys"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -209,21 +205,6 @@ class ApiKeys:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
-
-    @classmethod
-    def list_all(cls, params: Optional[ListAllParams] = None) -> Iterator[ApiKey]:
-        """
-        Iterate over every API key, fetching pages lazily.
-        see more: https://resend.com/docs/api-reference/pagination
-
-        Args:
-            params (Optional[ListAllParams]): Optional parameters
-                - limit: Page size (max 100, min 1). Defaults to 100.
-
-        Returns:
-            Iterator[ApiKey]: An iterator over all API key objects
-        """
-        return iterate_pages(cls.list, params)
 
     @classmethod
     def remove(cls, api_key_id: str) -> DeleteApiKeyResponse:
@@ -294,9 +275,7 @@ class ApiKeys:
         Returns:
             ListResponse: A list of API key objects
         """
-        warn_list_without_limit(
-            "resend.ApiKeys.list_async", "resend.ApiKeys.list_all_async", params
-        )
+        warn_list_without_limit("resend.ApiKeys.list_async", params)
         base_path = "/api-keys"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -304,24 +283,6 @@ class ApiKeys:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
-
-    @classmethod
-    def list_all_async(
-        cls, params: Optional[ListAllParams] = None
-    ) -> AsyncIterator[ApiKey]:
-        """
-        Iterate over every API key, fetching pages lazily (async).
-        Use with `async for`.
-        see more: https://resend.com/docs/api-reference/pagination
-
-        Args:
-            params (Optional[ListAllParams]): Optional parameters
-                - limit: Page size (max 100, min 1). Defaults to 100.
-
-        Returns:
-            AsyncIterator[ApiKey]: An async iterator over all API key objects
-        """
-        return iterate_pages_async(cls.list_async, params)
 
     @classmethod
     async def remove_async(cls, api_key_id: str) -> DeleteApiKeyResponse:

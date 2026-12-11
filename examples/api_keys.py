@@ -43,9 +43,5 @@ if keys["data"]:
 else:
     print("No keys available for pagination example")
 
-print("\n--- Iterating every key with list_all ---")
-for listed_key in resend.ApiKeys.list_all():
-    print(listed_key["name"])
-
 if len(keys["data"]) > 0:
     resend.ApiKeys.remove(api_key_id=keys["data"][0]["id"])

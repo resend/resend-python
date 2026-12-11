@@ -59,10 +59,6 @@ if domains["data"]:
 else:
     print("No domains available for pagination example")
 
-print("\n--- Iterating every domain with list_all ---")
-for listed_domain in resend.Domains.list_all():
-    print(listed_domain["name"])
-
 verified_domain: resend.Domains.VerifyDomainResponse = resend.Domains.verify(
     domain_id=domain["id"]
 )

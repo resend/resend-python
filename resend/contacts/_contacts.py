@@ -1,14 +1,11 @@
-from typing import (Any, AsyncIterator, Dict, Iterator, List, Literal,
-                    Optional, cast)
+from typing import Any, Dict, List, Literal, Optional, cast
 from urllib.parse import quote
 
 from typing_extensions import NotRequired, TypedDict
 
 from resend import request
 from resend._base_response import BaseResponse
-from resend.pagination_helper import (ListAllParams, PaginationHelper,
-                                      iterate_pages, iterate_pages_async,
-                                      warn_list_without_limit)
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 from ._contact import Contact
 from ._topics import Topics
@@ -312,9 +309,7 @@ class Contacts:
             ListResponse: A list of contact objects
         """
         if segment_id or audience_id:
-            warn_list_without_limit(
-                "resend.Contacts.list", "resend.Contacts.list_all", params
-            )
+            warn_list_without_limit("resend.Contacts.list", params)
         if segment_id:
             base_path = f"/segments/{segment_id}/contacts"
         elif audience_id:
@@ -328,34 +323,6 @@ class Contacts:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
-
-    @classmethod
-    def list_all(
-        cls,
-        audience_id: Optional[str] = None,
-        params: Optional[ListAllParams] = None,
-        segment_id: Optional[str] = None,
-    ) -> Iterator[Contact]:
-        """
-        Iterate over every contact, fetching pages lazily.
-        see more: https://resend.com/docs/api-reference/pagination
-
-        Args:
-            audience_id (Optional[str]): Deprecated. Use segment_id instead.
-            params (Optional[ListAllParams]): Optional parameters
-                - limit: Page size (max 100, min 1). Defaults to 100.
-            segment_id (Optional[str]): The segment ID. When provided, iterates the
-                contacts in the segment.
-
-        Returns:
-            Iterator[Contact]: An iterator over all contact objects
-        """
-        return iterate_pages(
-            lambda p: cls.list(
-                audience_id=audience_id, params=p, segment_id=segment_id
-            ),
-            params,
-        )
 
     @classmethod
     def get(
@@ -517,9 +484,7 @@ class Contacts:
             ListResponse: A list of contact objects
         """
         if segment_id or audience_id:
-            warn_list_without_limit(
-                "resend.Contacts.list_async", "resend.Contacts.list_all_async", params
-            )
+            warn_list_without_limit("resend.Contacts.list_async", params)
         if segment_id:
             base_path = f"/segments/{segment_id}/contacts"
         elif audience_id:
@@ -533,35 +498,6 @@ class Contacts:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
-
-    @classmethod
-    def list_all_async(
-        cls,
-        audience_id: Optional[str] = None,
-        params: Optional[ListAllParams] = None,
-        segment_id: Optional[str] = None,
-    ) -> AsyncIterator[Contact]:
-        """
-        Iterate over every contact, fetching pages lazily (async).
-        Use with `async for`.
-        see more: https://resend.com/docs/api-reference/pagination
-
-        Args:
-            audience_id (Optional[str]): Deprecated. Use segment_id instead.
-            params (Optional[ListAllParams]): Optional parameters
-                - limit: Page size (max 100, min 1). Defaults to 100.
-            segment_id (Optional[str]): The segment ID. When provided, iterates the
-                contacts in the segment.
-
-        Returns:
-            AsyncIterator[Contact]: An async iterator over all contact objects
-        """
-        return iterate_pages_async(
-            lambda p: cls.list_async(
-                audience_id=audience_id, params=p, segment_id=segment_id
-            ),
-            params,
-        )
 
     @classmethod
     async def get_async(

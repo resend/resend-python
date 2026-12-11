@@ -93,10 +93,6 @@ if list_response["data"]:
 else:
     print("No broadcasts available for pagination example")
 
-print("\n--- Iterating every broadcast with list_all ---")
-for listed_broadcast in resend.Broadcasts.list_all():
-    print(listed_broadcast["id"])
-
 print("\n--- Clicked links ---")
 clicked_links: resend.Broadcasts.ListClickedLinksResponse = (
     resend.Broadcasts.clicked_links(id=broadcast["id"])

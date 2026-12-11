@@ -63,14 +63,18 @@ Paginated list methods take a `limit` (1-100) and `after`/`before` cursors. From
 domains: resend.Domains.ListResponse = resend.Domains.list({"limit": 20})
 ```
 
-To iterate every item, use `list_all` (or `list_all_async` with `async for`). It fetches pages lazily, 100 items at a time by default:
+To get every item, page with `after` until `has_more` is false:
 
 ```py
-for domain in resend.Domains.list_all():
-    print(domain["name"])
+domains = []
+params: resend.Domains.ListParams = {"limit": 100}
 
-for contact in resend.Contacts.list_all(segment_id="seg_123", params={"limit": 50}):
-    print(contact["email"])
+while True:
+    page = resend.Domains.list(params)
+    domains.extend(page["data"])
+    if not page["has_more"]:
+        break
+    params["after"] = page["data"][-1]["id"]
 ```
 
 See the [pagination docs](https://resend.com/docs/api-reference/pagination).

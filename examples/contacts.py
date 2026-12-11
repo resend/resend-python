@@ -67,10 +67,6 @@ if contacts["data"]:
 else:
     print("No contacts available for pagination example")
 
-print("\n--- Iterating every contact with list_all ---")
-for c in resend.Contacts.list_all(audience_id=audience_id):
-    print(c["email"])
-
 print("\n--- Contact Topics Examples ---")
 
 print("\nCreating a topic...")

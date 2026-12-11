@@ -1,5 +1,4 @@
-from typing import (Any, AsyncIterator, Dict, Iterator, List, Optional, Union,
-                    cast)
+from typing import Any, Dict, List, Optional, Union, cast
 
 from typing_extensions import Literal, NotRequired, TypedDict
 
@@ -10,9 +9,7 @@ from resend.domains._domain import (Domain, DomainCapabilities,
 from resend.domains._record import Record
 from resend.domains.claims._domain_claims import DomainClaims
 from resend.domains.forge._domain_forge import DomainForge
-from resend.pagination_helper import (ListAllParams, PaginationHelper,
-                                      iterate_pages, iterate_pages_async,
-                                      warn_list_without_limit)
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 # Async imports (optional - only available with pip install resend[async])
 try:
@@ -323,9 +320,7 @@ class Domains:
         Returns:
             ListResponse: A list of domain objects
         """
-        warn_list_without_limit(
-            "resend.Domains.list", "resend.Domains.list_all", params
-        )
+        warn_list_without_limit("resend.Domains.list", params)
         base_path = "/domains"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -333,21 +328,6 @@ class Domains:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
-
-    @classmethod
-    def list_all(cls, params: Optional[ListAllParams] = None) -> Iterator[Domain]:
-        """
-        Iterate over every domain, fetching pages lazily.
-        see more: https://resend.com/docs/api-reference/pagination
-
-        Args:
-            params (Optional[ListAllParams]): Optional parameters
-                - limit: Page size (max 100, min 1). Defaults to 100.
-
-        Returns:
-            Iterator[Domain]: An iterator over all domain objects
-        """
-        return iterate_pages(cls.list, params)
 
     @classmethod
     def remove(cls, domain_id: str) -> RemoveDomainResponse:
@@ -457,9 +437,7 @@ class Domains:
         Returns:
             ListResponse: A list of domain objects
         """
-        warn_list_without_limit(
-            "resend.Domains.list_async", "resend.Domains.list_all_async", params
-        )
+        warn_list_without_limit("resend.Domains.list_async", params)
         base_path = "/domains"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -467,24 +445,6 @@ class Domains:
             path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
-
-    @classmethod
-    def list_all_async(
-        cls, params: Optional[ListAllParams] = None
-    ) -> AsyncIterator[Domain]:
-        """
-        Iterate over every domain, fetching pages lazily (async).
-        Use with `async for`.
-        see more: https://resend.com/docs/api-reference/pagination
-
-        Args:
-            params (Optional[ListAllParams]): Optional parameters
-                - limit: Page size (max 100, min 1). Defaults to 100.
-
-        Returns:
-            AsyncIterator[Domain]: An async iterator over all domain objects
-        """
-        return iterate_pages_async(cls.list_async, params)
 
     @classmethod
     async def remove_async(cls, domain_id: str) -> RemoveDomainResponse:

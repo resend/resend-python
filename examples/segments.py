@@ -44,10 +44,6 @@ if segments["data"]:
     )
     print(f"\n✓ Paginated results: {len(paginated_segments['data'])} segments")
 
-# Iterate every segment, fetching pages lazily
-for s in resend.Segments.list_all():
-    print(f"  - {s['name']}")
-
 # First, create a contact (using the legacy audience_id approach)
 # Note: Contacts API still uses audience_id, not segment_id
 contact_params: resend.Contacts.CreateParams = {
