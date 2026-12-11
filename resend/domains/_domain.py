@@ -6,6 +6,19 @@ from resend.domains._record import Record
 
 DomainCapabilityStatus = Literal["enabled", "disabled"]
 
+DomainConnectLinkPurpose = Literal["mail", "tracking"]
+
+
+class DomainConnectLink(TypedDict):
+    purpose: DomainConnectLinkPurpose
+    """
+    Which records the link sets up: "mail" or "tracking".
+    """
+    url: str
+    """
+    The URL that opens the DNS provider to apply the records.
+    """
+
 
 class DomainCapabilities(TypedDict):
     sending: DomainCapabilityStatus
