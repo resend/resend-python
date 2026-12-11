@@ -9,7 +9,7 @@ from resend.domains._domain import (Domain, DomainCapabilities,
 from resend.domains._record import Record
 from resend.domains.claims._domain_claims import DomainClaims
 from resend.domains.forge._domain_forge import DomainForge
-from resend.pagination_helper import PaginationHelper
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 # Async imports (optional - only available with pip install resend[async])
 try:
@@ -320,6 +320,7 @@ class Domains:
         Returns:
             ListResponse: A list of domain objects
         """
+        warn_list_without_limit("resend.Domains.list", params)
         base_path = "/domains"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -436,6 +437,7 @@ class Domains:
         Returns:
             ListResponse: A list of domain objects
         """
+        warn_list_without_limit("resend.Domains.list_async", params)
         base_path = "/domains"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)

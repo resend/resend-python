@@ -5,7 +5,7 @@ from typing_extensions import NotRequired, TypedDict
 from resend import request
 from resend._base_response import BaseResponse
 from resend.api_keys._api_key import ApiKey
-from resend.pagination_helper import PaginationHelper
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 # Async imports (optional - only available with pip install resend[async])
 try:
@@ -197,6 +197,7 @@ class ApiKeys:
         Returns:
             ListResponse: A list of API key objects
         """
+        warn_list_without_limit("resend.ApiKeys.list", params)
         base_path = "/api-keys"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -274,6 +275,7 @@ class ApiKeys:
         Returns:
             ListResponse: A list of API key objects
         """
+        warn_list_without_limit("resend.ApiKeys.list_async", params)
         base_path = "/api-keys"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)

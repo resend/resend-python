@@ -5,7 +5,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from resend import request
 from resend._base_response import BaseResponse
-from resend.pagination_helper import PaginationHelper
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 from ._contact import Contact
 from ._topics import Topics
@@ -308,6 +308,8 @@ class Contacts:
         Returns:
             ListResponse: A list of contact objects
         """
+        if segment_id or audience_id:
+            warn_list_without_limit("resend.Contacts.list", params)
         if segment_id:
             base_path = f"/segments/{segment_id}/contacts"
         elif audience_id:
@@ -481,6 +483,8 @@ class Contacts:
         Returns:
             ListResponse: A list of contact objects
         """
+        if segment_id or audience_id:
+            warn_list_without_limit("resend.Contacts.list_async", params)
         if segment_id:
             base_path = f"/segments/{segment_id}/contacts"
         elif audience_id:

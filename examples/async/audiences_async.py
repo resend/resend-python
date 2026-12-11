@@ -22,7 +22,9 @@ async def main() -> None:
     seg: resend.Segment = await resend.Segments.get_async(segment["id"])
     print("Retrieved segment: ", seg)
 
-    segments: resend.Segments.ListResponse = await resend.Segments.list_async()
+    segments: resend.Segments.ListResponse = await resend.Segments.list_async(
+        {"limit": 10}
+    )
     print("List of segments:", [s["id"] for s in segments["data"]])
 
     rmed: resend.Segments.RemoveSegmentResponse = await resend.Segments.remove_async(

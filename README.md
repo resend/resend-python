@@ -55,6 +55,30 @@ email: resend.Emails.SendResponse = resend.Emails.send(params)
 print(email)
 ```
 
+## Pagination
+
+Paginated list methods take a `limit` (1-100) and `after`/`before` cursors. From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment or audience without `limit` returns only the first 100 items (check `has_more`) instead of every item. Calling those without `limit` emits a one-time `FutureWarning`.
+
+```py
+domains: resend.Domains.ListResponse = resend.Domains.list({"limit": 20})
+```
+
+To get every item, page with `after` until `has_more` is false:
+
+```py
+domains = []
+params: resend.Domains.ListParams = {"limit": 100}
+
+while True:
+    page = resend.Domains.list(params)
+    domains.extend(page["data"])
+    if not page["has_more"]:
+        break
+    params["after"] = page["data"][-1]["id"]
+```
+
+See the [pagination docs](https://resend.com/docs/api-reference/pagination).
+
 ## Async Support
 
 The SDK supports async operations via `httpx`. Install the async extra:

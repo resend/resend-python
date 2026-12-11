@@ -53,7 +53,7 @@ async def main() -> None:
     print(cont_by_email)
 
     contacts: resend.Contacts.ListResponse = await resend.Contacts.list_async(
-        audience_id=audience_id
+        audience_id=audience_id, params={"limit": 10}
     )
     print("List of contacts")
     for c in contacts["data"]:
