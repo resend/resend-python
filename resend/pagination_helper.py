@@ -62,7 +62,6 @@ def warn_list_without_limit(
         return
     if method in _warned_list_without_limit:
         return
-    _warned_list_without_limit.add(method)
     warnings.warn(
         f"From March 9, 2027, calling {method}() without `limit` returns only "
         "the first 100 items (check `has_more`) instead of every item. "
@@ -71,6 +70,7 @@ def warn_list_without_limit(
         FutureWarning,
         stacklevel=3,
     )
+    _warned_list_without_limit.add(method)
 
 
 def _page_params(

@@ -57,7 +57,7 @@ print(email)
 
 ## Pagination
 
-List methods take a `limit` (1-100) and `after`/`before` cursors. From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment without `limit` returns only the first 100 items (check `has_more`) instead of every item. Calling those without `limit` emits a one-time `FutureWarning`.
+Paginated list methods take a `limit` (1-100) and `after`/`before` cursors. From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment or audience without `limit` returns only the first 100 items (check `has_more`) instead of every item. Calling those without `limit` emits a one-time `FutureWarning`.
 
 ```py
 domains: resend.Domains.ListResponse = resend.Domains.list({"limit": 20})
