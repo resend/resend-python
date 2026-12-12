@@ -578,14 +578,20 @@ class Webhooks:
         signed_content = f"{headers['id']}.{headers['timestamp']}.{options['payload']}"
 
         # Step 3: Decode the signing secret (strip whsec_ prefix and base64 decode)
-        secret = options["webhook_secret"]
+        secret = options["webhook_secret"].strip()
         if secret.startswith("whsec_"):
             secret = secret[6:]  # Remove "whsec_" prefix
 
+        if not secret:
+            raise ValueError("webhook_secret cannot be empty")
+
         try:
-            decoded_secret = base64.b64decode(secret)
+            decoded_secret = base64.b64decode(secret, validate=True)
         except Exception as e:
-            raise ValueError(f"failed to decode webhook secret: {e}")
+            raise ValueError(f"failed to decode webhook secret: {e}") from e
+
+        if not decoded_secret:
+            raise ValueError("failed to decode webhook secret: decoded secret is empty")
 
         # Step 4: Calculate expected signature using HMAC-SHA256
         expected_signature = cls._generate_signature(
