@@ -622,3 +622,89 @@ class TestWebhookVerification:
             }
         )
         assert event["type"] == "email.sent"
+
+    def test_verify_rejects_empty_secret_after_prefix(self) -> None:
+        """Test webhook verification rejects secrets that are empty after stripping whitespace/prefix"""
+        msg_id = "msg_123"
+        timestamp = str(int(time.time()))
+        payload = '{"type":"email.sent","data":{"email_id":"123"}}'
+        signed_content = f"{msg_id}.{timestamp}.{payload}".encode("utf-8")
+        empty_key_digest = base64.b64encode(
+            hmac.new(b"", signed_content, sha256).digest()
+        ).decode("utf-8")
+
+        for empty_secret in ("whsec_", "   ", "whsec_   ", "  whsec_  \n"):
+            options: resend.VerifyWebhookOptions = {
+                "payload": payload,
+                "headers": {
+                    "id": msg_id,
+                    "timestamp": timestamp,
+                    "signature": f"v1,{empty_key_digest}",
+                },
+                "webhook_secret": empty_secret,
+            }
+
+            with pytest.raises(ValueError, match="webhook_secret cannot be empty"):
+                resend.Webhooks.verify(options)
+
+    def test_verify_rejects_malformed_base64_secret(self) -> None:
+        """Test webhook verification rejects malformed base64 secrets instead of silently stripping characters"""
+        msg_id = "msg_123"
+        timestamp = str(int(time.time()))
+        payload = '{"type":"email.sent","data":{"email_id":"123"}}'
+        signed_content = f"{msg_id}.{timestamp}.{payload}".encode("utf-8")
+
+        malformed_secrets = (
+            "whsec_!!!",
+            "whsec_==",
+            "whsec_====",
+            "whsec_not-valid-b64a!",
+            "whsec_ dGVzdF9zZWNyZXRfa2V5",
+            "whsec_dGVzdF9z\nZWNyZXRfa2V5",
+            "whsec_whsec_dGVzdGE=",
+            "whsec_dGVzdA==AAAA",
+        )
+        for malformed_secret in malformed_secrets:
+            permissive_key = (
+                b"test"
+                if malformed_secret == "whsec_dGVzdA==AAAA"
+                else base64.b64decode(malformed_secret[6:])
+            )
+            forged_digest = base64.b64encode(
+                hmac.new(permissive_key, signed_content, sha256).digest()
+            ).decode("utf-8")
+
+            options: resend.VerifyWebhookOptions = {
+                "payload": payload,
+                "headers": {
+                    "id": msg_id,
+                    "timestamp": timestamp,
+                    "signature": f"v1,{forged_digest}",
+                },
+                "webhook_secret": malformed_secret,
+            }
+
+            with pytest.raises(ValueError, match="failed to decode webhook secret"):
+                resend.Webhooks.verify(options)
+
+    def test_verify_trims_surrounding_whitespace_on_secret(self) -> None:
+        """Test webhook verification tolerates leading/trailing whitespace around a valid secret"""
+        secret = "whsec_" + base64.b64encode(b"test_secret_key").decode("utf-8")
+        msg_id = "msg_123"
+        timestamp = str(int(time.time()))
+        payload = '{"type":"email.sent","data":{"email_id":"123"}}'
+        signature = self._generate_test_signature(secret, msg_id, timestamp, payload)
+
+        for padded_secret in (f"  {secret}\n", f"{secret}\n"):
+            event = resend.Webhooks.verify(
+                {
+                    "payload": payload,
+                    "headers": {
+                        "id": msg_id,
+                        "timestamp": timestamp,
+                        "signature": signature,
+                    },
+                    "webhook_secret": padded_secret,
+                }
+            )
+            assert event["type"] == "email.sent"
