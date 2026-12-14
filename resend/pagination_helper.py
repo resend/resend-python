@@ -51,10 +51,9 @@ def warn_list_without_limit(method: str, params: Optional[Mapping[str, Any]]) ->
         return
     warnings.warn(
         f"From March 9, 2027, calling {method}() without `limit` returns only "
-        "the first 100 items (check `has_more`) instead of every item. "
+        "the first 20 items (check `has_more`) instead of every item. "
         f"Pass `limit` and page with `after`. See {PAGINATION_DOCS_URL}",
         FutureWarning,
         stacklevel=3,
     )
     _warned_list_without_limit.add(method)
-
