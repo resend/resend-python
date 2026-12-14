@@ -59,6 +59,16 @@ if domains["data"]:
 else:
     print("No domains available for pagination example")
 
+connect_link: resend.Domains.GetConnectLinkResponse = resend.Domains.get_connect_link(
+    domain_id=domain["id"]
+)
+if connect_link["supported"]:
+    print(f"Set up DNS records at {connect_link['dns_provider']}:")
+    for link in connect_link["links"]:
+        print(f"{link['purpose']}: {link['url']}")
+else:
+    print("The DNS provider does not support Domain Connect")
+
 verified_domain: resend.Domains.VerifyDomainResponse = resend.Domains.verify(
     domain_id=domain["id"]
 )

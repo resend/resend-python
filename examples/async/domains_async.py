@@ -46,6 +46,16 @@ async def main() -> None:
     for d in domains["data"]:
         print(d)
 
+    connect_link: resend.Domains.GetConnectLinkResponse = (
+        await resend.Domains.get_connect_link_async(domain_id=domain["id"])
+    )
+    if connect_link["supported"]:
+        print(f"Set up DNS records at {connect_link['dns_provider']}:")
+        for link in connect_link["links"]:
+            print(f"{link['purpose']}: {link['url']}")
+    else:
+        print("The DNS provider does not support Domain Connect")
+
     verified_domain: resend.Domains.VerifyDomainResponse = (
         await resend.Domains.verify_async(domain_id=domain["id"])
     )

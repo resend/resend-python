@@ -149,6 +149,49 @@ class TestResendDomainsAsync(AsyncResendBaseTest):
         with pytest.raises(NoContentError):
             _ = await resend.Domains.list_async()
 
+    async def test_domains_get_connect_link_async_when_supported(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "connect_link",
+                "supported": True,
+                "dns_provider": "cloudflare",
+                "links": [
+                    {"purpose": "mail", "url": "https://dash.cloudflare.com/mail"}
+                ],
+            }
+        )
+
+        link = await resend.Domains.get_connect_link_async(
+            domain_id="d91cd9bd-1176-453e-8fc1-35364d380206",
+        )
+        assert_type(link, resend.Domains.GetConnectLinkResponse)
+        assert link["supported"] is True
+        assert link["dns_provider"] == "cloudflare"
+        assert link["links"] == [
+            {"purpose": "mail", "url": "https://dash.cloudflare.com/mail"}
+        ]
+        assert (
+            self.mock.call_args.kwargs["url"]
+            == "https://api.resend.com/domains/d91cd9bd-1176-453e-8fc1-35364d380206/connect-link"
+        )
+
+    async def test_domains_get_connect_link_async_when_not_supported(self) -> None:
+        self.set_mock_json({"object": "connect_link", "supported": False})
+
+        link = await resend.Domains.get_connect_link_async(
+            domain_id="d91cd9bd-1176-453e-8fc1-35364d380206",
+        )
+        assert link == {"object": "connect_link", "supported": False}
+
+    async def test_should_get_connect_link_async_raise_exception_when_no_content(
+        self,
+    ) -> None:
+        self.set_mock_json(None)
+        with pytest.raises(NoContentError):
+            _ = await resend.Domains.get_connect_link_async(
+                domain_id="d91cd9bd-1176-453e-8fc1-35364d380206"
+            )
+
     async def test_domains_create_async_with_tracking_subdomain(self) -> None:
         self.set_mock_json(
             {

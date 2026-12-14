@@ -206,6 +206,52 @@ class TestResendDomains(ResendBaseTest):
             == "https://api.resend.com/domains/d91cd9bd-1176-453e-8fc1-35364d380206/verify"
         )
 
+    def test_domains_get_connect_link_when_supported(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "connect_link",
+                "supported": True,
+                "dns_provider": "cloudflare",
+                "links": [
+                    {"purpose": "mail", "url": "https://dash.cloudflare.com/mail"},
+                    {
+                        "purpose": "tracking",
+                        "url": "https://dash.cloudflare.com/tracking",
+                    },
+                ],
+            }
+        )
+
+        link = resend.Domains.get_connect_link(
+            domain_id="d91cd9bd-1176-453e-8fc1-35364d380206",
+        )
+        assert_type(link, resend.Domains.GetConnectLinkResponse)
+        assert link["supported"] is True
+        assert link["dns_provider"] == "cloudflare"
+        assert link["links"] == [
+            {"purpose": "mail", "url": "https://dash.cloudflare.com/mail"},
+            {"purpose": "tracking", "url": "https://dash.cloudflare.com/tracking"},
+        ]
+        assert (
+            self.mock.call_args.kwargs["url"]
+            == "https://api.resend.com/domains/d91cd9bd-1176-453e-8fc1-35364d380206/connect-link"
+        )
+
+    def test_domains_get_connect_link_when_not_supported(self) -> None:
+        self.set_mock_json({"object": "connect_link", "supported": False})
+
+        link = resend.Domains.get_connect_link(
+            domain_id="d91cd9bd-1176-453e-8fc1-35364d380206",
+        )
+        assert link == {"object": "connect_link", "supported": False}
+
+    def test_should_get_connect_link_raise_exception_when_no_content(self) -> None:
+        self.set_mock_json(None)
+        with self.assertRaises(NoContentError):
+            _ = resend.Domains.get_connect_link(
+                domain_id="d91cd9bd-1176-453e-8fc1-35364d380206",
+            )
+
     def test_domains_create_with_tracking_subdomain(self) -> None:
         self.set_mock_json(
             {
@@ -564,3 +610,20 @@ class TestDomainsRequestBody(TestCase):
             == f"{resend.api_url}/domains/479e3145-dd38-476b-932c-529ceb705947"
         )
         assert kwargs["json"]["capabilities"] == {"receiving": "enabled"}
+
+    def test_get_connect_link_sends_get_to_connect_link_path(self) -> None:
+        self.mock_client.request.return_value = (
+            b'{"object": "connect_link", "supported": false}',
+            200,
+            {"Content-Type": "application/json"},
+        )
+        resend.Domains.get_connect_link(
+            domain_id="479e3145-dd38-476b-932c-529ceb705947"
+        )
+
+        _, kwargs = self.mock_client.request.call_args
+        assert kwargs["method"] == "get"
+        assert (
+            kwargs["url"]
+            == f"{resend.api_url}/domains/479e3145-dd38-476b-932c-529ceb705947/connect-link"
+        )

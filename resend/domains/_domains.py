@@ -5,7 +5,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 from resend import request
 from resend._base_response import BaseResponse
 from resend.domains._domain import (Domain, DomainCapabilities,
-                                    DomainCapabilityStatus)
+                                    DomainCapabilityStatus, DomainConnectLink)
 from resend.domains._record import Record
 from resend.domains.claims._domain_claims import DomainClaims
 from resend.domains.forge._domain_forge import DomainForge
@@ -140,6 +140,30 @@ class Domains:
 
         object: str
         id: str
+
+    class ConnectLinkNotSupportedResponse(BaseResponse):
+        """Response when the domain's DNS provider does not support Domain Connect."""
+
+        object: Literal["connect_link"]
+        supported: Literal[False]
+
+    class ConnectLinkSupportedResponse(BaseResponse):
+        """Response when the domain's DNS provider supports Domain Connect."""
+
+        object: Literal["connect_link"]
+        supported: Literal[True]
+        dns_provider: str
+        """
+        The name of the domain's DNS provider (e.g., "Cloudflare")
+        """
+        links: List[DomainConnectLink]
+        """
+        The links that open the DNS provider to apply the domain's records
+        """
+
+    GetConnectLinkResponse = Union[
+        ConnectLinkNotSupportedResponse, ConnectLinkSupportedResponse
+    ]
 
     class RemoveDomainResponse(BaseResponse):
         """Response from removing a domain."""
@@ -371,6 +395,26 @@ class Domains:
         return resp
 
     @classmethod
+    def get_connect_link(cls, domain_id: str) -> GetConnectLinkResponse:
+        """
+        Retrieve the Domain Connect links that set up a domain's DNS records
+        at its DNS provider.
+        see more: https://resend.com/docs/api-reference/domains/get-domain-connect-link
+
+        Args:
+            domain_id (str): The domain ID
+
+        Returns:
+            GetConnectLinkResponse: Whether the DNS provider is supported and,
+                when it is, the provider name and its links
+        """
+        path = f"/domains/{domain_id}/connect-link"
+        resp = request.Request[Domains.GetConnectLinkResponse](
+            path=path, params={}, verb="get"
+        ).perform_with_content()
+        return resp
+
+    @classmethod
     async def create_async(cls, params: CreateParams) -> CreateDomainResponse:
         """
         Create a domain through the Resend Email API (async).
@@ -483,5 +527,25 @@ class Domains:
             path=path,
             params=cast(Dict[Any, Any], params) if params else {},
             verb="post",
+        ).perform_with_content()
+        return resp
+
+    @classmethod
+    async def get_connect_link_async(cls, domain_id: str) -> GetConnectLinkResponse:
+        """
+        Retrieve the Domain Connect links that set up a domain's DNS records
+        at its DNS provider (async).
+        see more: https://resend.com/docs/api-reference/domains/get-domain-connect-link
+
+        Args:
+            domain_id (str): The domain ID
+
+        Returns:
+            GetConnectLinkResponse: Whether the DNS provider is supported and,
+                when it is, the provider name and its links
+        """
+        path = f"/domains/{domain_id}/connect-link"
+        resp = await AsyncRequest[Domains.GetConnectLinkResponse](
+            path=path, params={}, verb="get"
         ).perform_with_content()
         return resp
