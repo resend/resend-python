@@ -33,6 +33,33 @@ class TestResendAutomationsAsync(AsyncResendBaseTest):
         assert automation["object"] == "automation"
         assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
 
+    async def test_automations_create_async_with_skip_repeats_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+            }
+        )
+
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "once",
+                    "type": "skip_repeats",
+                    "config": {"skip": "always"},
+                },
+            ],
+            "connections": [{"from": "trigger", "to": "once"}],
+        }
+        automation = await resend.Automations.create_async(params)
+        assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+
     async def test_automations_create_async_raises_when_no_content(self) -> None:
         self.set_mock_json(None)
         params: resend.Automations.CreateParams = {

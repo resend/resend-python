@@ -360,3 +360,116 @@ class TestResendAutomations(ResendBaseTest):
         assert run["steps"][0]["status"] == "completed"
         assert run["steps"][1]["key"] == "email_1"
         assert run["steps"][1]["type"] == "send_email"
+
+    def test_automations_create_with_skip_repeats_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+            }
+        )
+
+        skip_config: resend.SkipRepeatsStepConfig = {
+            "skip": "for",
+            "duration": "30 days",
+        }
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "once",
+                    "type": "skip_repeats",
+                    "config": dict(skip_config),
+                },
+                {
+                    "key": "welcome",
+                    "type": "send_email",
+                    "config": {"template": {"id": "tmpl_123"}},
+                },
+            ],
+            "connections": [
+                {"from": "trigger", "to": "once"},
+                {"from": "once", "to": "welcome"},
+            ],
+        }
+        automation = resend.Automations.create(params)
+        assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+        assert params["steps"][1]["config"] == {"skip": "for", "duration": "30 days"}
+
+    def test_automations_get_with_skip_repeats_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+                "name": "Welcome",
+                "status": "enabled",
+                "created_at": "2024-01-01 00:00:00+00",
+                "updated_at": "2024-01-02 00:00:00+00",
+                "steps": [
+                    {
+                        "key": "trigger",
+                        "type": "trigger",
+                        "config": {"event_name": "user.created"},
+                    },
+                    {
+                        "key": "once",
+                        "type": "skip_repeats",
+                        "config": {"skip": "always"},
+                    },
+                ],
+                "connections": [{"from": "trigger", "to": "once"}],
+            }
+        )
+
+        automation = resend.Automations.get("b6d24b8e-af0b-4c3c-be0c-359bbd97381e")
+        step = automation["steps"][1]
+        assert step["type"] == "skip_repeats"
+        config: resend.SkipRepeatsStepConfig = step["config"]
+        assert config == {"skip": "always"}
+
+    def test_automations_get_run_skipped_by_skip_repeats(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation_run",
+                "id": "run_456",
+                "status": "skipped",
+                "started_at": "2024-01-02 10:00:00+00",
+                "completed_at": "2024-01-02 10:00:01+00",
+                "created_at": "2024-01-02 09:59:00+00",
+                "steps": [
+                    {
+                        "key": "once",
+                        "type": "skip_repeats",
+                        "status": "skipped",
+                        "started_at": "2024-01-02 10:00:00+00",
+                        "completed_at": "2024-01-02 10:00:01+00",
+                        "output": {
+                            "skipped": True,
+                            "reason": "skip_repeats",
+                            "blocking_run_id": "run_123",
+                            "contact_id": "contact_789",
+                        },
+                        "error": None,
+                        "created_at": "2024-01-02 09:59:00+00",
+                    },
+                ],
+            }
+        )
+
+        run = resend.Automations.Runs.get(
+            "b6d24b8e-af0b-4c3c-be0c-359bbd97381e", "run_456"
+        )
+        assert run["status"] == "skipped"
+        step = run["steps"][0]
+        assert step["type"] == "skip_repeats"
+        assert step["status"] == "skipped"
+        output: resend.SkipRepeatsStepOutput = step["output"]
+        assert output["skipped"] is True
+        assert output["reason"] == "skip_repeats"
+        assert output["blocking_run_id"] == "run_123"
+        assert output.get("contact_id") == "contact_789"
