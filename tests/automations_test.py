@@ -360,3 +360,74 @@ class TestResendAutomations(ResendBaseTest):
         assert run["steps"][0]["status"] == "completed"
         assert run["steps"][1]["key"] == "email_1"
         assert run["steps"][1]["type"] == "send_email"
+
+    def test_automations_create_with_topic_update_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+            }
+        )
+
+        topic_config: resend.TopicUpdateStepConfig = {
+            "topic_id": "topic_123",
+            "subscription": "opt_out",
+        }
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "opt_out",
+                    "type": "topic_update",
+                    "config": dict(topic_config),
+                },
+            ],
+            "connections": [{"from": "trigger", "to": "opt_out"}],
+        }
+        automation = resend.Automations.create(params)
+        assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+        assert params["steps"][1]["type"] == "topic_update"
+        assert params["steps"][1]["config"] == {
+            "topic_id": "topic_123",
+            "subscription": "opt_out",
+        }
+
+    def test_automations_get_with_topic_update_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+                "name": "Welcome",
+                "status": "enabled",
+                "created_at": "2024-01-01 00:00:00+00",
+                "updated_at": "2024-01-02 00:00:00+00",
+                "steps": [
+                    {
+                        "key": "trigger",
+                        "type": "trigger",
+                        "config": {"event_name": "user.created"},
+                    },
+                    {
+                        "key": "opt_out",
+                        "type": "topic_update",
+                        "config": {
+                            "topic_id": "topic_123",
+                            "subscription": "opt_out",
+                        },
+                    },
+                ],
+                "connections": [{"from": "trigger", "to": "opt_out"}],
+            }
+        )
+
+        automation = resend.Automations.get("b6d24b8e-af0b-4c3c-be0c-359bbd97381e")
+        step = automation["steps"][1]
+        assert step["key"] == "opt_out"
+        assert step["type"] == "topic_update"
+        config: resend.TopicUpdateStepConfig = step["config"]
+        assert config == {"topic_id": "topic_123", "subscription": "opt_out"}

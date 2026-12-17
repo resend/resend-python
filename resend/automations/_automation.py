@@ -13,6 +13,7 @@ AutomationStepType = Literal[
     "contact_update",
     "contact_delete",
     "add_to_segment",
+    "topic_update",
 ]
 AutomationConnectionType = Literal[
     "default",
@@ -39,6 +40,30 @@ Attributes:
     to (str): The key of the target step
     type (NotRequired[AutomationConnectionType]): The type of connection, defaults to "default"
 """
+
+
+class TopicUpdateStepConfig(TypedDict):
+    """
+    TopicUpdateStepConfig is the config for a topic_update step, in both
+    requests and responses.
+
+    The step opts the run's contact in or out of one topic. Opting in does
+    not clear a global unsubscribe, and opting out of every topic does not
+    set one.
+
+    Attributes:
+        topic_id (str): The topic ID
+        subscription (Literal["opt_in", "opt_out"]): Opt the contact in or out
+    """
+
+    topic_id: str
+    """
+    The topic ID.
+    """
+    subscription: Literal["opt_in", "opt_out"]
+    """
+    Opt the contact in or out of the topic.
+    """
 
 
 class AutomationStep(TypedDict):

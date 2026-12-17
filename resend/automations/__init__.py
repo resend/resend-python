@@ -7,7 +7,8 @@ from resend.automations._automation import (Automation, AutomationConnection,
                                             AutomationRunStatus,
                                             AutomationRunStep,
                                             AutomationStatus, AutomationStep,
-                                            AutomationStepType)
+                                            AutomationStepType,
+                                            TopicUpdateStepConfig)
 from resend.automations._automations import Automations
 
 __all__ = [
@@ -23,5 +24,6 @@ __all__ = [
     "AutomationStatus",
     "AutomationStep",
     "AutomationStepType",
+    "TopicUpdateStepConfig",
     "Automations",
 ]

@@ -12,7 +12,8 @@ from .automations._automation import (Automation, AutomationConnection,
                                       AutomationRunListItem,
                                       AutomationRunStatus, AutomationRunStep,
                                       AutomationStatus, AutomationStep,
-                                      AutomationStepType)
+                                      AutomationStepType,
+                                      TopicUpdateStepConfig)
 from .automations._automations import Automations
 from .broadcasts._broadcast import Broadcast
 from .broadcasts._broadcast_recipient import (BroadcastRecipient,
@@ -209,6 +210,7 @@ __all__ = [
     "AutomationStatus",
     "AutomationStep",
     "AutomationStepType",
+    "TopicUpdateStepConfig",
     "Event",
     "EventListItem",
     "EventSchema",

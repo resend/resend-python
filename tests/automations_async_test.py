@@ -33,6 +33,42 @@ class TestResendAutomationsAsync(AsyncResendBaseTest):
         assert automation["object"] == "automation"
         assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
 
+    async def test_automations_create_async_with_topic_update_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+            }
+        )
+
+        topic_config: resend.TopicUpdateStepConfig = {
+            "topic_id": "topic_123",
+            "subscription": "opt_out",
+        }
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "opt_out",
+                    "type": "topic_update",
+                    "config": dict(topic_config),
+                },
+            ],
+            "connections": [{"from": "trigger", "to": "opt_out"}],
+        }
+        automation = await resend.Automations.create_async(params)
+        assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+        assert params["steps"][1]["type"] == "topic_update"
+        assert params["steps"][1]["config"] == {
+            "topic_id": "topic_123",
+            "subscription": "opt_out",
+        }
+
     async def test_automations_create_async_raises_when_no_content(self) -> None:
         self.set_mock_json(None)
         params: resend.Automations.CreateParams = {
