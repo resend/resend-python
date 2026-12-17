@@ -3,7 +3,8 @@ from typing import Any, Dict, List, Union
 from typing_extensions import Literal, NotRequired, TypedDict
 
 AutomationStatus = Literal["enabled", "disabled"]
-AutomationRunStatus = Literal["running", "completed", "failed", "cancelled"]
+AutomationRunStatus = Literal["running", "completed", "failed", "cancelled", "skipped"]
+AutomationRunSkipReason = Literal["contact_deleted", "skip_repeats"]
 AutomationStepType = Literal[
     "trigger",
     "send_email",
@@ -13,6 +14,7 @@ AutomationStepType = Literal[
     "contact_update",
     "contact_delete",
     "add_to_segment",
+    "skip_repeats",
 ]
 AutomationConnectionType = Literal[
     "default",
@@ -39,6 +41,78 @@ Attributes:
     to (str): The key of the target step
     type (NotRequired[AutomationConnectionType]): The type of connection, defaults to "default"
 """
+
+
+class SkipRepeatsAlwaysConfig(TypedDict):
+    """
+    SkipRepeatsAlwaysConfig lets each contact through a skip_repeats step once.
+    The block lasts until the contact stops reaching the step for 180 days
+    (each blocked arrival renews it).
+
+    Attributes:
+        skip (Literal["always"]): Always skip repeat arrivals
+    """
+
+    skip: Literal["always"]
+    """
+    Always skip repeat arrivals.
+    """
+
+
+class SkipRepeatsForConfig(TypedDict):
+    """
+    SkipRepeatsForConfig lets each contact through a skip_repeats step once per window.
+
+    Attributes:
+        skip (Literal["for"]): Skip repeat arrivals for the given duration
+        duration (str): Human-readable duration, e.g. "1 hour", "7 days", "4 weeks".
+            Must be between 1 hour and 90 days.
+    """
+
+    skip: Literal["for"]
+    """
+    Skip repeat arrivals for the given duration.
+    """
+    duration: str
+    """
+    Human-readable duration, e.g. "1 hour", "7 days", "4 weeks".
+    Must be between 1 hour and 90 days.
+    """
+
+
+SkipRepeatsStepConfig = Union[SkipRepeatsAlwaysConfig, SkipRepeatsForConfig]
+"""
+Config for a skip_repeats step, in both requests and responses.
+"""
+
+
+class SkipRepeatsStepOutput(TypedDict):
+    """
+    SkipRepeatsStepOutput is the output of a skip_repeats run step that stopped a run.
+
+    Attributes:
+        skipped (Literal[True]): Always True
+        reason (Literal["skip_repeats"]): The skip reason
+        blocking_run_id (str): The earlier run that let the contact through
+        contact_id (NotRequired[str]): The contact ID
+    """
+
+    skipped: Literal[True]
+    """
+    Always True.
+    """
+    reason: Literal["skip_repeats"]
+    """
+    The skip reason.
+    """
+    blocking_run_id: str
+    """
+    The ID of the earlier run that let the contact through.
+    """
+    contact_id: NotRequired[str]
+    """
+    The contact ID.
+    """
 
 
 class AutomationStep(TypedDict):
@@ -228,6 +302,7 @@ class AutomationRunListItem(TypedDict):
     Attributes:
         id (str): The run ID
         status (AutomationRunStatus): Current run status
+        status_reason (NotRequired[str]): Why the run failed or was skipped
         started_at (Union[str, None]): When the run started
         completed_at (Union[str, None]): When the run completed
         created_at (str): When the run was created
@@ -240,6 +315,12 @@ class AutomationRunListItem(TypedDict):
     status: AutomationRunStatus
     """
     Current run status.
+    """
+    status_reason: NotRequired[str]
+    """
+    The reason behind the run's status. Only present on failed and skipped runs.
+    A skipped run has the reason "contact_deleted" or "skip_repeats"
+    (see AutomationRunSkipReason).
     """
     started_at: Union[str, None]
     """
@@ -263,6 +344,7 @@ class AutomationRun(TypedDict):
         object (str): The object type, always "automation_run"
         id (str): The run ID
         status (AutomationRunStatus): Current run status
+        status_reason (NotRequired[str]): Why the run failed or was skipped
         started_at (Union[str, None]): When the run started
         completed_at (Union[str, None]): When the run completed
         created_at (str): When the run was created
@@ -280,6 +362,12 @@ class AutomationRun(TypedDict):
     status: AutomationRunStatus
     """
     Current run status.
+    """
+    status_reason: NotRequired[str]
+    """
+    The reason behind the run's status. Only present on failed and skipped runs.
+    A skipped run has the reason "contact_deleted" or "skip_repeats"
+    (see AutomationRunSkipReason).
     """
     started_at: Union[str, None]
     """

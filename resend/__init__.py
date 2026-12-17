@@ -10,9 +10,14 @@ from .automations._automation import (Automation, AutomationConnection,
                                       AutomationListItem,
                                       AutomationResponseStep, AutomationRun,
                                       AutomationRunListItem,
+                                      AutomationRunSkipReason,
                                       AutomationRunStatus, AutomationRunStep,
                                       AutomationStatus, AutomationStep,
-                                      AutomationStepType)
+                                      AutomationStepType,
+                                      SkipRepeatsAlwaysConfig,
+                                      SkipRepeatsForConfig,
+                                      SkipRepeatsStepConfig,
+                                      SkipRepeatsStepOutput)
 from .automations._automations import Automations
 from .broadcasts._broadcast import Broadcast
 from .broadcasts._broadcast_recipient import (BroadcastRecipient,
@@ -209,6 +214,11 @@ __all__ = [
     "AutomationStatus",
     "AutomationStep",
     "AutomationStepType",
+    "AutomationRunSkipReason",
+    "SkipRepeatsAlwaysConfig",
+    "SkipRepeatsForConfig",
+    "SkipRepeatsStepConfig",
+    "SkipRepeatsStepOutput",
     "Event",
     "EventListItem",
     "EventSchema",
