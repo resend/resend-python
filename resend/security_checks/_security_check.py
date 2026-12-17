@@ -2,6 +2,20 @@ from typing import List, Optional, Union
 
 from typing_extensions import Literal, TypedDict
 
+SecurityCheckId = Union[
+    Literal[
+        "team.mfa_required",
+        "team.owner_ratio",
+        "members.mfa_enabled",
+        "members.recently_signed_in",
+        "api_keys.recently_used",
+        "api_keys.least_privilege",
+        "oauth_grants.recently_used",
+        "sdks.up_to_date",
+    ],
+    str,
+]
+
 
 class SecurityCheckApiKeyFinding(TypedDict):
     object: Literal["api_key"]
@@ -61,7 +75,7 @@ SecurityCheckFinding = Union[
 
 class SecurityCheck(TypedDict):
     object: Literal["security_check"]
-    id: str
+    id: SecurityCheckId
     """
     The security check ID, like "api_keys.recently_used"
     """

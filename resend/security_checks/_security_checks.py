@@ -5,7 +5,7 @@ from typing_extensions import Literal
 
 from resend import request
 from resend._base_response import BaseResponse
-from resend.security_checks._security_check import SecurityCheck
+from resend.security_checks._security_check import SecurityCheck, SecurityCheckId
 
 # Async imports (optional - only available with pip install resend[async])
 try:
@@ -60,7 +60,7 @@ class SecurityChecks:
         return resp
 
     @classmethod
-    def get(cls, security_check_id: str) -> GetResponse:
+    def get(cls, security_check_id: SecurityCheckId) -> GetResponse:
         """
         Retrieve one security check, with its status and findings.
         see more: https://resend.com/docs/api-reference/security-checks/retrieve-security-check
@@ -109,7 +109,7 @@ class SecurityChecks:
         return resp
 
     @classmethod
-    async def get_async(cls, security_check_id: str) -> GetResponse:
+    async def get_async(cls, security_check_id: SecurityCheckId) -> GetResponse:
         """
         Retrieve one security check, with its status and findings (async).
         see more: https://resend.com/docs/api-reference/security-checks/retrieve-security-check
