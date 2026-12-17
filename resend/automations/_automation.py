@@ -91,13 +91,13 @@ class SkipRepeatsStepOutput(TypedDict):
     SkipRepeatsStepOutput is the output of a skip_repeats run step that stopped a run.
 
     Attributes:
-        skipped (bool): Always True
+        skipped (Literal[True]): Always True
         reason (Literal["skip_repeats"]): The skip reason
         blocking_run_id (str): The earlier run that let the contact through
         contact_id (NotRequired[str]): The contact ID
     """
 
-    skipped: bool
+    skipped: Literal[True]
     """
     Always True.
     """
@@ -302,6 +302,7 @@ class AutomationRunListItem(TypedDict):
     Attributes:
         id (str): The run ID
         status (AutomationRunStatus): Current run status
+        status_reason (NotRequired[str]): Why the run failed or was skipped
         started_at (Union[str, None]): When the run started
         completed_at (Union[str, None]): When the run completed
         created_at (str): When the run was created
@@ -314,6 +315,12 @@ class AutomationRunListItem(TypedDict):
     status: AutomationRunStatus
     """
     Current run status.
+    """
+    status_reason: NotRequired[str]
+    """
+    The reason behind the run's status. Only present on failed and skipped runs.
+    A skipped run has the reason "contact_deleted" or "skip_repeats"
+    (see AutomationRunSkipReason).
     """
     started_at: Union[str, None]
     """
@@ -337,6 +344,7 @@ class AutomationRun(TypedDict):
         object (str): The object type, always "automation_run"
         id (str): The run ID
         status (AutomationRunStatus): Current run status
+        status_reason (NotRequired[str]): Why the run failed or was skipped
         started_at (Union[str, None]): When the run started
         completed_at (Union[str, None]): When the run completed
         created_at (str): When the run was created
@@ -354,6 +362,12 @@ class AutomationRun(TypedDict):
     status: AutomationRunStatus
     """
     Current run status.
+    """
+    status_reason: NotRequired[str]
+    """
+    The reason behind the run's status. Only present on failed and skipped runs.
+    A skipped run has the reason "contact_deleted" or "skip_repeats"
+    (see AutomationRunSkipReason).
     """
     started_at: Union[str, None]
     """

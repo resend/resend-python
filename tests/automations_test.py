@@ -1,4 +1,8 @@
+from unittest import TestCase
+from unittest.mock import create_autospec
+
 import resend
+from resend import HTTPClient
 from tests.conftest import ResendBaseTest
 
 # flake8: noqa
@@ -399,7 +403,6 @@ class TestResendAutomations(ResendBaseTest):
         }
         automation = resend.Automations.create(params)
         assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
-        assert params["steps"][1]["config"] == {"skip": "for", "duration": "30 days"}
 
     def test_automations_get_with_skip_repeats_step(self) -> None:
         self.set_mock_json(
@@ -438,6 +441,7 @@ class TestResendAutomations(ResendBaseTest):
                 "object": "automation_run",
                 "id": "run_456",
                 "status": "skipped",
+                "status_reason": "skip_repeats",
                 "started_at": "2024-01-02 10:00:00+00",
                 "completed_at": "2024-01-02 10:00:01+00",
                 "created_at": "2024-01-02 09:59:00+00",
@@ -465,6 +469,8 @@ class TestResendAutomations(ResendBaseTest):
             "b6d24b8e-af0b-4c3c-be0c-359bbd97381e", "run_456"
         )
         assert run["status"] == "skipped"
+        reason: resend.AutomationRunSkipReason = "skip_repeats"
+        assert run.get("status_reason") == reason
         step = run["steps"][0]
         assert step["type"] == "skip_repeats"
         assert step["status"] == "skipped"
@@ -473,3 +479,52 @@ class TestResendAutomations(ResendBaseTest):
         assert output["reason"] == "skip_repeats"
         assert output["blocking_run_id"] == "run_123"
         assert output.get("contact_id") == "contact_789"
+
+
+class TestResendAutomationsCreateRequest(TestCase):
+    def setUp(self) -> None:
+        resend.api_key = "re_123"
+        self.mock_client = create_autospec(HTTPClient, instance=True)
+        self.mock_client.name = "mock"
+        self.mock_client.request.return_value = (
+            b'{"object": "automation", "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"}',
+            201,
+            {"Content-Type": "application/json"},
+        )
+        self.previous_http_client = resend.default_http_client
+        resend.default_http_client = self.mock_client
+
+    def tearDown(self) -> None:
+        resend.default_http_client = self.previous_http_client
+
+    def test_automations_create_sends_the_skip_repeats_step(self) -> None:
+        skip_config: resend.SkipRepeatsStepConfig = {
+            "skip": "for",
+            "duration": "30 days",
+        }
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "once",
+                    "type": "skip_repeats",
+                    "config": dict(skip_config),
+                },
+            ],
+            "connections": [{"from": "trigger", "to": "once"}],
+        }
+        resend.Automations.create(params)
+
+        _, kwargs = self.mock_client.request.call_args
+        assert kwargs["method"] == "post"
+        assert kwargs["url"] == f"{resend.api_url}/automations"
+        assert kwargs["json"]["steps"][1] == {
+            "key": "once",
+            "type": "skip_repeats",
+            "config": {"skip": "for", "duration": "30 days"},
+        }
