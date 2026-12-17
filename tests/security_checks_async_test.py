@@ -21,6 +21,7 @@ class TestResendSecurityChecksAsync(AsyncResendBaseTest):
         )
         assert checks["object"] == "list"
         assert len(checks["data"]) == 2
+        self.mock.assert_called_with(url="https://api.resend.com/security-checks")
 
     async def test_should_list_security_checks_async_raise_exception_when_no_content(
         self,
@@ -37,6 +38,9 @@ class TestResendSecurityChecksAsync(AsyncResendBaseTest):
         )
         assert check["id"] == "sdks.up_to_date"
         assert check["findings"][0]["object"] == "sdk_version"
+        self.mock.assert_called_with(
+            url="https://api.resend.com/security-checks/sdks.up_to_date"
+        )
 
     async def test_should_get_security_check_async_raise_exception_when_no_content(
         self,
@@ -52,6 +56,9 @@ class TestResendSecurityChecksAsync(AsyncResendBaseTest):
             await resend.SecurityChecks.recheck_async()
         )
         assert resp["object"] == "security_check_recheck"
+        self.mock.assert_called_with(
+            url="https://api.resend.com/security-checks/recheck"
+        )
 
     async def test_should_recheck_security_checks_async_raise_exception_when_no_content(
         self,

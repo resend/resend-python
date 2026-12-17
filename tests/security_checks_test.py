@@ -1,7 +1,10 @@
 from typing import Any, Dict
+from unittest import TestCase
+from unittest.mock import create_autospec
 
 import resend
 from resend.exceptions import NoContentError
+from resend.http_client import HTTPClient
 from tests.conftest import ResendBaseTest
 
 # flake8: noqa
@@ -69,6 +72,7 @@ class TestResendSecurityChecks(ResendBaseTest):
         ]
         assert checks["data"][1]["evaluated_at"] is None
         assert checks["data"][1]["dashboard_url"] is None
+        self.mock.assert_called_with(url="https://api.resend.com/security-checks")
 
     def test_should_list_security_checks_raise_exception_when_no_content(self) -> None:
         self.set_mock_json(None)
@@ -88,6 +92,17 @@ class TestResendSecurityChecks(ResendBaseTest):
         assert first["api_key_names"] == ["ci-deploy"]
         assert second["object"] == "sdk_version"
         assert second["caller_count"] is None
+        self.mock.assert_called_with(
+            url="https://api.resend.com/security-checks/sdks.up_to_date"
+        )
+
+    def test_security_checks_get_encodes_the_id(self) -> None:
+        self.set_mock_json(SDK_CHECK)
+
+        resend.SecurityChecks.get("a/b?c")
+        self.mock.assert_called_with(
+            url="https://api.resend.com/security-checks/a%2Fb%3Fc"
+        )
 
     def test_should_get_security_check_raise_exception_when_no_content(self) -> None:
         self.set_mock_json(None)
@@ -99,6 +114,9 @@ class TestResendSecurityChecks(ResendBaseTest):
 
         resp: resend.SecurityChecks.RecheckResponse = resend.SecurityChecks.recheck()
         assert resp["object"] == "security_check_recheck"
+        self.mock.assert_called_with(
+            url="https://api.resend.com/security-checks/recheck"
+        )
 
     def test_should_recheck_security_checks_raise_exception_when_no_content(
         self,
@@ -106,3 +124,28 @@ class TestResendSecurityChecks(ResendBaseTest):
         self.set_mock_json(None)
         with self.assertRaises(NoContentError):
             _ = resend.SecurityChecks.recheck()
+
+
+class TestSecurityChecksRecheckRequest(TestCase):
+    def setUp(self) -> None:
+        self.previous_api_key = resend.api_key
+        resend.api_key = "re_123"
+        self.mock_client = create_autospec(HTTPClient, instance=True)
+        self.mock_client.request.return_value = (
+            b'{"object": "security_check_recheck"}',
+            202,
+            {"Content-Type": "application/json"},
+        )
+        self.previous_http_client = resend.default_http_client
+        resend.default_http_client = self.mock_client
+
+    def tearDown(self) -> None:
+        resend.default_http_client = self.previous_http_client
+        resend.api_key = self.previous_api_key
+
+    def test_recheck_posts(self) -> None:
+        resend.SecurityChecks.recheck()
+
+        _, kwargs = self.mock_client.request.call_args
+        assert kwargs["method"] == "post"
+        assert kwargs["url"] == f"{resend.api_url}/security-checks/recheck"

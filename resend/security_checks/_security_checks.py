@@ -1,4 +1,5 @@
 from typing import List
+from urllib.parse import quote
 
 from typing_extensions import Literal
 
@@ -32,7 +33,7 @@ class SecurityChecks:
 
         object: Literal["list"]
         data: List[SecurityCheck]
-        has_more: bool
+        has_more: Literal[False]
 
     class RecheckResponse(BaseResponse):
         """
@@ -71,7 +72,9 @@ class SecurityChecks:
             GetResponse: The security check
         """
         resp = request.Request[SecurityChecks.GetResponse](
-            path=f"/security-checks/{security_check_id}", params={}, verb="get"
+            path=f"/security-checks/{quote(security_check_id, safe='')}",
+            params={},
+            verb="get",
         ).perform_with_content()
         return resp
 
@@ -118,7 +121,9 @@ class SecurityChecks:
             GetResponse: The security check
         """
         resp = await AsyncRequest[SecurityChecks.GetResponse](
-            path=f"/security-checks/{security_check_id}", params={}, verb="get"
+            path=f"/security-checks/{quote(security_check_id, safe='')}",
+            params={},
+            verb="get",
         ).perform_with_content()
         return resp
 

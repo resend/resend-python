@@ -80,13 +80,13 @@ from .logs._log import Log
 from .logs._logs import Logs
 from .oauth_grants._oauth_grant import OAuthGrant, OAuthGrantClient
 from .oauth_grants._oauth_grants import OAuthGrants
+from .request import Request
 from .security_checks._security_check import (SecurityCheck,
                                               SecurityCheckApiKeyFinding,
                                               SecurityCheckFinding,
                                               SecurityCheckOAuthGrantFinding,
                                               SecurityCheckSdkVersionFinding)
 from .security_checks._security_checks import SecurityChecks
-from .request import Request
 from .segments._segment import Segment
 from .segments._segments import Segments
 from .suppressions._suppression import (Suppression, SuppressionListItem,
