@@ -15,7 +15,7 @@ async def main() -> None:
         print(f"{check['id']}: {check['status']} ({check['finding_count']} findings)")
 
     one: resend.SecurityChecks.GetResponse = await resend.SecurityChecks.get_async(
-        "api_keys.recently_used"
+        "sdks.up_to_date"
     )
     print(f"{one['title']}: {one['description']}")
 

@@ -10,7 +10,7 @@ for check in checks["data"]:
     print(f"{check['id']}: {check['status']} ({check['finding_count']} findings)")
 
 one: resend.SecurityChecks.GetResponse = resend.SecurityChecks.get(
-    "api_keys.recently_used"
+    "sdks.up_to_date"
 )
 print(f"{one['title']}: {one['description']}")
 
