@@ -77,7 +77,9 @@ async def main() -> None:
     else:
         print("Broadcast is not in draft status, cannot remove it.\n")
 
-    list_response: resend.Broadcasts.ListResponse = await resend.Broadcasts.list_async()
+    list_response: resend.Broadcasts.ListResponse = await resend.Broadcasts.list_async(
+        {"limit": 10}
+    )
     print("List of broadcasts !\n")
     print(list_response)
 

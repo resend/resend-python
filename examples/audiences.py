@@ -19,7 +19,7 @@ print(audience)
 aud: resend.Audience = resend.Audiences.get(audience["id"])
 print("Retrieved audience: ", aud)
 
-audiences: resend.Audiences.ListResponse = resend.Audiences.list()
+audiences: resend.Audiences.ListResponse = resend.Audiences.list({"limit": 10})
 print("List of audiences:", [a["id"] for a in audiences["data"]])
 print(f"Has more audiences: {audiences['has_more']}")
 
