@@ -17,7 +17,8 @@ from .automations._automation import (Automation, AutomationConnection,
                                       SkipRepeatsAlwaysConfig,
                                       SkipRepeatsForConfig,
                                       SkipRepeatsStepConfig,
-                                      SkipRepeatsStepOutput)
+                                      SkipRepeatsStepOutput,
+                                      TopicUpdateStepConfig)
 from .automations._automations import Automations
 from .broadcasts._broadcast import Broadcast
 from .broadcasts._broadcast_recipient import (BroadcastRecipient,
@@ -219,6 +220,7 @@ __all__ = [
     "SkipRepeatsForConfig",
     "SkipRepeatsStepConfig",
     "SkipRepeatsStepOutput",
+    "TopicUpdateStepConfig",
     "Event",
     "EventListItem",
     "EventSchema",
