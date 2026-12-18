@@ -4,10 +4,15 @@ from resend.automations._automation import (Automation, AutomationConnection,
                                             AutomationResponseStep,
                                             AutomationRun,
                                             AutomationRunListItem,
+                                            AutomationRunSkipReason,
                                             AutomationRunStatus,
                                             AutomationRunStep,
                                             AutomationStatus, AutomationStep,
                                             AutomationStepType,
+                                            SkipRepeatsAlwaysConfig,
+                                            SkipRepeatsForConfig,
+                                            SkipRepeatsStepConfig,
+                                            SkipRepeatsStepOutput,
                                             TopicUpdateStepConfig)
 from resend.automations._automations import Automations
 
@@ -24,6 +29,11 @@ __all__ = [
     "AutomationStatus",
     "AutomationStep",
     "AutomationStepType",
+    "AutomationRunSkipReason",
+    "SkipRepeatsAlwaysConfig",
+    "SkipRepeatsForConfig",
+    "SkipRepeatsStepConfig",
+    "SkipRepeatsStepOutput",
     "TopicUpdateStepConfig",
     "Automations",
 ]
