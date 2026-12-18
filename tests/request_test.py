@@ -4,6 +4,7 @@ from typing import Any, Dict
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
+from requests.structures import CaseInsensitiveDict
 
 from resend import request
 from resend.exceptions import (ApplicationError, RateLimitError, ResendError,
@@ -223,10 +224,9 @@ class TestResendRequest(unittest.TestCase):
             b'{"name":"rate_limit_exceeded","message":"Too many requests"}'
         )
         mock_response.status_code = 429
-        mock_response.headers = {
-            "content-type": "application/json",
-            "retry-after": "2",
-        }
+        mock_response.headers = CaseInsensitiveDict(
+            {"Content-Type": "application/json", "Retry-After": "5"}
+        )
         mock_requests.return_value = mock_response
 
         req = request.Request[Dict[str, Any]](
@@ -242,7 +242,8 @@ class TestResendRequest(unittest.TestCase):
         self.assertEqual(err.code, 429)
         self.assertEqual(err.error_type, "rate_limit_exceeded")
         self.assertEqual(err.message, "Too many requests")
-        self.assertEqual(err.headers.get("retry-after"), "2")
+        self.assertEqual(err.headers["Retry-After"], "5")
+        self.assertEqual(err.headers.get("retry-after"), "5")
 
 
 @pytest.mark.asyncio
