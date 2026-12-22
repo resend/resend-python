@@ -87,6 +87,13 @@ from .logs._logs import Logs
 from .oauth_grants._oauth_grant import OAuthGrant, OAuthGrantClient
 from .oauth_grants._oauth_grants import OAuthGrants
 from .request import Request
+from .security_checks._security_check import (SecurityCheck,
+                                              SecurityCheckApiKeyFinding,
+                                              SecurityCheckFinding,
+                                              SecurityCheckId,
+                                              SecurityCheckOAuthGrantFinding,
+                                              SecurityCheckSdkVersionFinding)
+from .security_checks._security_checks import SecurityChecks
 from .segments._segment import Segment
 from .segments._segments import Segments
 from .suppressions._suppression import (Suppression, SuppressionListItem,
@@ -191,6 +198,7 @@ __all__ = [
     "Topics",
     "Logs",
     "OAuthGrants",
+    "SecurityChecks",
     "Suppressions",
     "SuppressionsBatch",
     "Usage",
@@ -348,6 +356,12 @@ __all__ = [
     "TopicVisibility",
     "OAuthGrant",
     "OAuthGrantClient",
+    "SecurityCheck",
+    "SecurityCheckFinding",
+    "SecurityCheckId",
+    "SecurityCheckApiKeyFinding",
+    "SecurityCheckOAuthGrantFinding",
+    "SecurityCheckSdkVersionFinding",
     "BatchValidationError",
     "ReceivedEmail",
     "EmailAttachment",
