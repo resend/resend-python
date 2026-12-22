@@ -297,3 +297,7 @@ class NoContentError(Exception):
         self.message = """No content was returned from the API.
             Please contact Resend support."""
         Exception.__init__(self, self.message)
+
+    def __reduce__(self) -> Any:
+        # The constructor takes no arguments, but Exception.args holds the message.
+        return (type(self), (), self.__dict__)
