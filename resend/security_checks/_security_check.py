@@ -87,7 +87,7 @@ class SecurityCheck(TypedDict):
     """
     "unknown" means the check hasn't run yet, or couldn't reach a result
     """
-    title: str
+    name: str
     """
     The check's name
     """
@@ -103,7 +103,7 @@ class SecurityCheck(TypedDict):
     """
     The dashboard page where you can fix the check, or None
     """
-    evaluated_at: Optional[str]
+    updated_at: Optional[str]
     """
     When the check last ran, or None if it hasn't run yet
     """
@@ -113,10 +113,6 @@ class SecurityCheck(TypedDict):
     """
     finding_count: int
     """
-    How many things make the check fail, including ones not listed in findings
-    """
-    findings: List[SecurityCheckFinding]
-    """
-    Up to 100 of the things that make the check fail. Findings about members are never listed.
-    For api_keys.recently_used and oauth_grants.recently_used, a key or app used since the check last ran is left out.
+    How many API keys, apps, client versions, or members the check flags.
+    List the check's findings to see them. Members are only listed in the dashboard.
     """
