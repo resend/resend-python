@@ -114,5 +114,5 @@ class SecurityCheck(TypedDict):
     finding_count: int
     """
     How many API keys, apps, client versions, or members the check flags.
-    List the check's findings to see them.
+    List the check's findings to see them. Members are only listed in the dashboard.
     """
