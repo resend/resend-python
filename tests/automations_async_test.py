@@ -1,3 +1,5 @@
+from unittest.mock import AsyncMock
+
 import pytest
 
 import resend
@@ -32,6 +34,85 @@ class TestResendAutomationsAsync(AsyncResendBaseTest):
         automation = await resend.Automations.create_async(params)
         assert automation["object"] == "automation"
         assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+
+    async def test_automations_create_async_with_skip_repeats_step(self) -> None:
+        self.set_mock_json(
+            {
+                "object": "automation",
+                "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
+            }
+        )
+
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "once",
+                    "type": "skip_repeats",
+                    "config": {"skip": "always"},
+                },
+            ],
+            "connections": [{"from": "trigger", "to": "once"}],
+        }
+        automation = await resend.Automations.create_async(params)
+        assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+
+    async def test_automations_create_async_with_topic_update_step(self) -> None:
+        topic_config: resend.TopicUpdateStepConfig = {
+            "topic_id": "topic_123",
+            "subscription": "opt_out",
+        }
+        params: resend.Automations.CreateParams = {
+            "name": "Welcome",
+            "steps": [
+                {
+                    "key": "trigger",
+                    "type": "trigger",
+                    "config": {"event_name": "user.created"},
+                },
+                {
+                    "key": "opt_out",
+                    "type": "topic_update",
+                    "config": dict(topic_config),
+                },
+            ],
+            "connections": [{"from": "trigger", "to": "opt_out"}],
+        }
+
+        # AsyncRequest.make_request is patched by the base class, so stop it
+        # and assert the JSON the async HTTP client actually receives.
+        self.patcher.stop()
+        mock_client = AsyncMock()
+        mock_client.request.return_value = (
+            b'{"object": "automation", "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"}',
+            200,
+            {"content-type": "application/json"},
+        )
+        previous_client = resend.default_async_http_client
+        resend.default_async_http_client = mock_client
+        try:
+            automation = await resend.Automations.create_async(params)
+        finally:
+            resend.default_async_http_client = previous_client
+            self.patcher.start()
+
+        assert automation["id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+        _, kwargs = mock_client.request.call_args
+        assert kwargs["method"] == "post"
+        assert kwargs["url"] == f"{resend.api_url}/automations"
+        sent_step = kwargs["json"]["steps"][1]
+        assert sent_step["key"] == "opt_out"
+        assert sent_step["type"] == "topic_update"
+        sent_config: resend.TopicUpdateStepConfig = sent_step["config"]
+        assert sent_config == {
+            "topic_id": "topic_123",
+            "subscription": "opt_out",
+        }
 
     async def test_automations_create_async_raises_when_no_content(self) -> None:
         self.set_mock_json(None)
