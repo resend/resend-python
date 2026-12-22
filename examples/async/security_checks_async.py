@@ -17,7 +17,13 @@ async def main() -> None:
     one: resend.SecurityChecks.GetResponse = await resend.SecurityChecks.get_async(
         "sdks.up_to_date"
     )
-    print(f"{one['title']}: {one['description']}")
+    print(f"{one['name']}: {one['description']}")
+
+    findings: resend.SecurityChecks.ListFindingsResponse = (
+        await resend.SecurityChecks.list_findings_async("sdks.up_to_date")
+    )
+    for finding in findings["data"]:
+        print(f"{finding['object']}: {finding['name']}")
 
     recheck: resend.SecurityChecks.RecheckResponse = (
         await resend.SecurityChecks.recheck_async()

@@ -12,7 +12,13 @@ for check in checks["data"]:
 one: resend.SecurityChecks.GetResponse = resend.SecurityChecks.get(
     "sdks.up_to_date"
 )
-print(f"{one['title']}: {one['description']}")
+print(f"{one['name']}: {one['description']}")
+
+findings: resend.SecurityChecks.ListFindingsResponse = (
+    resend.SecurityChecks.list_findings("sdks.up_to_date")
+)
+for finding in findings["data"]:
+    print(f"{finding['object']}: {finding['name']}")
 
 recheck: resend.SecurityChecks.RecheckResponse = resend.SecurityChecks.recheck()
 print(f"Recheck requested: {recheck['object']}")
