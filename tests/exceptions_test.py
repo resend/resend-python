@@ -4,8 +4,8 @@ import unittest
 import pytest
 
 from resend.exceptions import (ApplicationError, MissingApiKeyError,
-                               MissingRequiredFieldsError, RateLimitError,
-                               ResendError, ValidationError,
+                               MissingRequiredFieldsError, NoContentError,
+                               RateLimitError, ResendError, ValidationError,
                                raise_for_code_and_type)
 
 
@@ -192,3 +192,15 @@ def test_error_pickle_round_trip(code: int, error_type: str, protocol: int) -> N
     assert restored.args == error.args
     assert str(restored) == str(error)
     assert restored.__dict__ == error.__dict__
+
+
+@pytest.mark.parametrize(  # type: ignore
+    "protocol", range(pickle.HIGHEST_PROTOCOL + 1)
+)
+def test_no_content_error_pickle_round_trip(protocol: int) -> None:
+    error = NoContentError()
+    restored = pickle.loads(pickle.dumps(error, protocol=protocol))
+
+    assert type(restored) is NoContentError
+    assert restored.args == error.args
+    assert restored.message == error.message
