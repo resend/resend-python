@@ -18,14 +18,16 @@ pip install resend
 
 ## Setup
 
-First, you need to get an API key, which is available in the [Resend Dashboard](https://resend.com).
+[Create an API key](https://resend.com/api-keys) and set `RESEND_API_KEY` in your server's environment before starting your app. Keep the key out of source code.
 
 ```py
-import resend
 import os
+import resend
 
-resend.api_key = "re_yourkey"
+resend.api_key = os.environ["RESEND_API_KEY"]
 ```
+
+If `RESEND_API_KEY` is set when `resend` is imported, the SDK uses it by default, so assigning `resend.api_key` is optional.
 
 ## Example
 
@@ -35,7 +37,7 @@ You can get an overview about all parameters in the [Send Email](https://resend.
 import os
 import resend
 
-resend.api_key = "re_yourkey"
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 params: resend.Emails.SendParams = {
     "from": "onboarding@resend.dev",
@@ -67,9 +69,10 @@ Once installed, async methods (suffixed with `_async`) work automatically — no
 
 ```py
 import asyncio
+import os
 import resend
 
-resend.api_key = "re_yourkey"
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 async def main():
     params: resend.Emails.SendParams = {
@@ -91,9 +94,10 @@ if __name__ == "__main__":
 To use a custom async HTTP client or configure options like timeouts, set `resend.default_async_http_client`:
 
 ```py
+import os
 import resend
 
-resend.api_key = "re_yourkey"
+resend.api_key = os.environ["RESEND_API_KEY"]
 resend.default_async_http_client = resend.HTTPXClient(timeout=60)
 ```
 
