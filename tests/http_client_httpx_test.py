@@ -106,3 +106,27 @@ async def test_without_client_a_new_client_is_created_per_request(
 
     assert created == [60, 60]
     assert len(requests) == 2
+
+
+async def test_explicit_timeout_overrides_provided_client_timeout() -> None:
+    requests: List[httpx.Request] = []
+    async with httpx.AsyncClient(
+        timeout=30, transport=recording_transport(requests)
+    ) as client:
+        resend.default_async_http_client = resend.HTTPXClient(
+            timeout=7, client=client
+        )
+        await resend.Emails.send_async(PARAMS)
+
+    assert requests[0].extensions["timeout"]["read"] == 7
+
+
+async def test_provided_client_timeout_is_kept_without_explicit_timeout() -> None:
+    requests: List[httpx.Request] = []
+    async with httpx.AsyncClient(
+        timeout=30, transport=recording_transport(requests)
+    ) as client:
+        resend.default_async_http_client = resend.HTTPXClient(client=client)
+        await resend.Emails.send_async(PARAMS)
+
+    assert requests[0].extensions["timeout"]["read"] == 30

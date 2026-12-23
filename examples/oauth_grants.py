@@ -31,10 +31,13 @@ if grants["data"]:
 else:
     print("No OAuth grants available for pagination example")
 
-if grants["data"]:
+oauth_grant_id = os.environ.get("OAUTH_GRANT_ID")
+if oauth_grant_id:
     revoked: resend.OAuthGrants.RevokeOAuthGrantResponse = resend.OAuthGrants.revoke(
-        oauth_grant_id=grants["data"][0]["id"]
+        oauth_grant_id=oauth_grant_id
     )
     print(f"Revoked OAuth grant: {revoked['id']}")
     print(f"Revoked at: {revoked['revoked_at']}")
     print(f"Revoked reason: {revoked['revoked_reason']}")
+else:
+    print("Set OAUTH_GRANT_ID to revoke a grant")
