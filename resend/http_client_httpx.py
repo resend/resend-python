@@ -53,11 +53,7 @@ class HTTPXClient(AsyncHTTPClient):
         files: Optional[Dict[str, Any]],
         data: Optional[Dict[str, str]],
     ) -> Tuple[bytes, int, Mapping[str, str]]:
-        # An explicit timeout wins over a borrowed client's own timeout;
-        # without one, the borrowed client's timeout is left untouched.
-        timeout: Dict[str, Any] = (
-            {} if self._timeout is None else {"timeout": self._timeout}
-        )
+        timeout = httpx.USE_CLIENT_DEFAULT if self._timeout is None else self._timeout
         if files is not None:
             resp = await client.request(
                 method=method,
@@ -65,7 +61,7 @@ class HTTPXClient(AsyncHTTPClient):
                 headers=headers,
                 files=files,
                 data=data,
-                **timeout,
+                timeout=timeout,
             )
         else:
             resp = await client.request(
@@ -74,6 +70,6 @@ class HTTPXClient(AsyncHTTPClient):
                 headers=headers,
                 json=json if data is None else None,
                 data=data,
-                **timeout,
+                timeout=timeout,
             )
         return resp.content, resp.status_code, resp.headers
