@@ -13,7 +13,11 @@ class HTTPXClient(AsyncHTTPClient):
     requests. The caller owns that client and is responsible for closing it.
     """
 
-    def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
+    def __init__(
+        self,
+        timeout: Optional[int] = None,
+        client: Optional[httpx.AsyncClient] = None,
+    ):
         self._timeout = timeout
         self._client = client
 
@@ -31,7 +35,8 @@ class HTTPXClient(AsyncHTTPClient):
                 return await self._send(
                     self._client, method, url, headers, json, files, data
                 )
-            async with httpx.AsyncClient(timeout=self._timeout) as client:
+            timeout = 30 if self._timeout is None else self._timeout
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 return await self._send(client, method, url, headers, json, files, data)
         except httpx.RequestError as e:
             # This gets caught by the async request.perform() method
@@ -48,6 +53,7 @@ class HTTPXClient(AsyncHTTPClient):
         files: Optional[Dict[str, Any]],
         data: Optional[Dict[str, str]],
     ) -> Tuple[bytes, int, Mapping[str, str]]:
+        timeout = httpx.USE_CLIENT_DEFAULT if self._timeout is None else self._timeout
         if files is not None:
             resp = await client.request(
                 method=method,
@@ -55,6 +61,7 @@ class HTTPXClient(AsyncHTTPClient):
                 headers=headers,
                 files=files,
                 data=data,
+                timeout=timeout,
             )
         else:
             resp = await client.request(
@@ -63,5 +70,6 @@ class HTTPXClient(AsyncHTTPClient):
                 headers=headers,
                 json=json if data is None else None,
                 data=data,
+                timeout=timeout,
             )
         return resp.content, resp.status_code, resp.headers
