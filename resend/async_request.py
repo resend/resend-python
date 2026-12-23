@@ -82,10 +82,14 @@ class AsyncRequest(Generic[T]):
             "User-Agent": f"resend-python:{get_version()}",
         }
 
-        if self.verb == "post" and self.options and "idempotency_key" in self.options:
+        if self.verb == "post" and self.options and self.options.get("idempotency_key"):
             headers["Idempotency-Key"] = str(self.options["idempotency_key"])
 
-        if self.verb == "post" and self.options and "batch_validation" in self.options:
+        if (
+            self.verb == "post"
+            and self.options
+            and self.options.get("batch_validation")
+        ):
             headers["x-batch-validation"] = str(self.options["batch_validation"])
 
         return headers
