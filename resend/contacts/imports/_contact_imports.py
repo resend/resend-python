@@ -97,19 +97,23 @@ class ContactImports:
     ) -> Tuple[Dict[str, Any], Dict[str, str]]:
         if not params.get("file"):
             raise ValueError("file is required")
-        filename = params.get("filename", "import.csv")
+        filename = params.get("filename") or "import.csv"
         files: Dict[str, Any] = {
             "file": (filename, params["file"], "text/csv"),
         }
         form_data: Dict[str, str] = {}
-        if "column_map" in params:
-            form_data["column_map"] = json_lib.dumps(params["column_map"])
-        if "on_conflict" in params:
-            form_data["on_conflict"] = params["on_conflict"]
-        if "segments" in params:
-            form_data["segments"] = json_lib.dumps(params["segments"])
-        if "topics" in params:
-            form_data["topics"] = json_lib.dumps(params["topics"])
+        column_map = params.get("column_map")
+        if column_map is not None:
+            form_data["column_map"] = json_lib.dumps(column_map)
+        on_conflict = params.get("on_conflict")
+        if on_conflict is not None:
+            form_data["on_conflict"] = on_conflict
+        segments = params.get("segments")
+        if segments is not None:
+            form_data["segments"] = json_lib.dumps(segments)
+        topics = params.get("topics")
+        if topics is not None:
+            form_data["topics"] = json_lib.dumps(topics)
         return files, form_data
 
     @classmethod

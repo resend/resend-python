@@ -32,6 +32,32 @@ class TestContactImports(ResendBaseTest):
         resp = resend.Contacts.Imports.create(params)
         assert resp["id"] == "479e3145-dd38-476b-932c-529ceb705947"
 
+    def test_build_multipart_omits_none_optional_fields(self) -> None:
+        files, form_data = resend.Contacts.Imports._build_multipart(
+            {
+                "file": b"email\na@b.com",
+                "filename": None,  # type: ignore[typeddict-item]
+                "column_map": None,  # type: ignore[typeddict-item]
+                "on_conflict": None,  # type: ignore[typeddict-item]
+                "segments": None,  # type: ignore[typeddict-item]
+                "topics": None,  # type: ignore[typeddict-item]
+            }
+        )
+        assert files["file"][0] == "import.csv"
+        assert form_data == {}
+
+    def test_build_multipart_keeps_empty_collections(self) -> None:
+        files, form_data = resend.Contacts.Imports._build_multipart(
+            {
+                "file": b"email\na@b.com",
+                "column_map": {},
+                "segments": [],
+                "topics": [],
+            }
+        )
+        assert files["file"][0] == "import.csv"
+        assert form_data == {"column_map": "{}", "segments": "[]", "topics": "[]"}
+
     def test_create_contact_import_missing_file(self) -> None:
         with self.assertRaises(ValueError) as ctx:
             resend.Contacts.Imports.create({"file": b""})
