@@ -1,4 +1,4 @@
-import importlib
+import subprocess
 import sys
 from typing import Any, List
 
@@ -7,7 +7,6 @@ import httpx2
 import pytest
 
 import resend
-from resend import http_client_httpx
 from resend.exceptions import ResendError
 
 pytestmark = pytest.mark.asyncio
@@ -153,30 +152,32 @@ async def test_provided_httpx2_client_is_used_with_its_own_timeout() -> None:
     assert requests[0].extensions["timeout"]["read"] == 30
 
 
-async def test_httpx2_is_used_when_httpx_is_not_installed(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    requests: List[httpx2.Request] = []
-    real_async_client = httpx2.AsyncClient
+async def test_provided_httpx2_client_request_error_raises_runtime_error() -> None:
+    def fail(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("connection refused", request=request)
 
-    def respond(request: httpx2.Request) -> httpx2.Response:
-        requests.append(request)
-        return httpx2.Response(200, json={"id": "email_1"})
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(fail)) as client:
+        with pytest.raises(RuntimeError):
+            await resend.HTTPXClient(client=client).request(
+                method="get", url="https://test.invalid/emails", headers={}
+            )
 
-    def isolated_client(*args: Any, **kwargs: Any) -> httpx2.AsyncClient:
-        kwargs["transport"] = httpx2.MockTransport(respond)
-        return real_async_client(*args, **kwargs)
 
-    try:
-        with monkeypatch.context() as patched:
-            patched.setattr(httpx2, "AsyncClient", isolated_client)
-            patched.setitem(sys.modules, "httpx", None)
-            resend.default_async_http_client = importlib.reload(
-                http_client_httpx
-            ).HTTPXClient()
-            email = await resend.Emails.send_async(PARAMS)
-    finally:
-        importlib.reload(http_client_httpx)
+def test_async_calls_work_when_only_httpx2_is_installed() -> None:
+    script = """
+import asyncio, sys
+sys.modules["httpx"] = None
+import httpx2, resend
 
-    assert email["id"] == "email_1"
-    assert len(requests) == 1
+def respond(request):
+    return httpx2.Response(200, json={"id": "email_1"})
+
+real_async_client = httpx2.AsyncClient
+httpx2.AsyncClient = lambda **kwargs: real_async_client(
+    transport=httpx2.MockTransport(respond), **kwargs
+)
+resend.api_key = "re_test"
+email = asyncio.run(resend.Emails.send_async(%r))
+assert email["id"] == "email_1"
+""" % (PARAMS,)
+    subprocess.run([sys.executable, "-c", script], check=True)

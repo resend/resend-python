@@ -1,20 +1,28 @@
-from typing import (TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Tuple,
-                    Union)
+import sys
+from typing import (TYPE_CHECKING, Any, Awaitable, Dict, List, Mapping,
+                    Optional, Protocol, Tuple, Type, Union)
 
 from resend.http_client_async import AsyncHTTPClient
 
 if TYPE_CHECKING:
     import httpx
-    import httpx2
-
-    AsyncClient = Union[httpx.AsyncClient, httpx2.AsyncClient]
 else:
     try:
         import httpx
-    except ImportError:
+    except ModuleNotFoundError as error:
+        if error.name != "httpx":
+            raise
         import httpx2 as httpx
 
-    AsyncClient = httpx.AsyncClient
+
+class _AsyncClient(Protocol):
+    def request(self, *args: Any, **kwargs: Any) -> Awaitable[Any]: ...
+
+
+def _request_errors() -> Tuple[Type[Exception], ...]:
+    # A caller-owned client can come from the library this module did not import.
+    libraries = (sys.modules.get("httpx"), sys.modules.get("httpx2"))
+    return tuple(library.RequestError for library in libraries if library)
 
 
 class HTTPXClient(AsyncHTTPClient):
@@ -30,7 +38,7 @@ class HTTPXClient(AsyncHTTPClient):
     def __init__(
         self,
         timeout: Optional[int] = None,
-        client: Optional[AsyncClient] = None,
+        client: Optional[_AsyncClient] = None,
     ):
         self._timeout = timeout
         self._client = client
@@ -52,14 +60,14 @@ class HTTPXClient(AsyncHTTPClient):
             timeout = 30 if self._timeout is None else self._timeout
             async with httpx.AsyncClient(timeout=timeout) as client:
                 return await self._send(client, method, url, headers, json, files, data)
-        except httpx.RequestError as e:
+        except _request_errors() as e:
             # This gets caught by the async request.perform() method
             # and raises a ResendError with the error type "HttpClientError"
             raise RuntimeError(f"Request failed: {e}") from e
 
     async def _send(
         self,
-        client: AsyncClient,
+        client: _AsyncClient,
         method: str,
         url: str,
         headers: Mapping[str, str],

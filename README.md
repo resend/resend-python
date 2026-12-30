@@ -71,7 +71,7 @@ To use [`httpx2`](https://github.com/pydantic/httpx2) instead, install the `http
 pip install "resend[httpx2]"
 ```
 
-If both libraries are installed, the SDK uses `httpx`.
+If both libraries are installed, the automatic client uses `httpx`.
 
 Once installed, async methods (suffixed with `_async`) work automatically — no extra setup needed:
 
