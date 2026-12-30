@@ -50,6 +50,53 @@ class TestResponseDecodingErrors:
         assert error.value.message == "Failed to decode JSON response"
 
 
+@pytest.mark.parametrize("value", [None, ""])
+class TestUnsetOptions:
+    options = ("idempotency_key", "batch_validation")
+
+    def test_sync_does_not_send_the_headers(self, value: Any) -> None:
+        response = Mock(
+            content=b"{}",
+            status_code=200,
+            headers={"content-type": "application/json"},
+        )
+        req = request.Request[Dict[str, Any]](
+            "/emails/batch", {}, "post", options=dict.fromkeys(self.options, value)
+        )
+
+        with patch(
+            "resend.http_client_requests.requests.request", return_value=response
+        ) as send:
+            req.perform()
+
+        headers = send.call_args.kwargs["headers"]
+        assert "Idempotency-Key" not in headers
+        assert "x-batch-validation" not in headers
+
+    def test_async_does_not_send_the_headers(self, value: Any) -> None:
+        from resend.async_request import AsyncRequest
+        from resend.http_client_httpx import HTTPXClient
+
+        response = Mock(
+            content=b"{}",
+            status_code=200,
+            headers={"content-type": "application/json"},
+        )
+        req = AsyncRequest[Dict[str, Any]](
+            "/emails/batch", {}, "post", options=dict.fromkeys(self.options, value)
+        )
+
+        with patch("resend.default_async_http_client", HTTPXClient()):
+            with patch("httpx.AsyncClient.request", new_callable=AsyncMock) as send:
+                send.return_value = response
+                asyncio.run(req.perform())
+
+        assert send.call_args is not None
+        headers = send.call_args.kwargs["headers"]
+        assert "Idempotency-Key" not in headers
+        assert "x-batch-validation" not in headers
+
+
 class TestResendRequest(unittest.TestCase):
     @patch("resend.http_client_requests.requests.request")
     @patch("resend.api_key", new="test_key")
