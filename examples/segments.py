@@ -28,9 +28,9 @@ updated_segment: resend.Segments.UpdateSegmentResponse = resend.Segments.update(
 )
 print(f"\n✓ Updated segment: {updated_segment['id']}")
 
-# List all segments
-segments: resend.Segments.ListResponse = resend.Segments.list()
-print(f"\n✓ List of segments: {[s['name'] for s in segments['data']]}")
+# List the first page of segments
+segments: resend.Segments.ListResponse = resend.Segments.list({"limit": 10})
+print(f"\n✓ First page of segments: {[s['name'] for s in segments['data']]}")
 print(f"  Has more: {segments['has_more']}")
 
 # List with pagination

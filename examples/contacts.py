@@ -44,7 +44,9 @@ cont_by_email: resend.Contact = resend.Contacts.get(
 print("Retrieved contact by Email")
 print(cont_by_email)
 
-contacts: resend.Contacts.ListResponse = resend.Contacts.list(audience_id=audience_id)
+contacts: resend.Contacts.ListResponse = resend.Contacts.list(
+    audience_id=audience_id, params={"limit": 10}
+)
 print("List of contacts")
 print(f"Found {len(contacts['data'])} contacts")
 print(f"Has more contacts: {contacts['has_more']}")

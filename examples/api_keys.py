@@ -23,7 +23,7 @@ update_params: resend.ApiKeys.UpdateParams = {
 updated_key: resend.ApiKeys.UpdateApiKeyResponse = resend.ApiKeys.update(update_params)
 print(f"Updated api key: {updated_key['id']}")
 
-keys: resend.ApiKeys.ListResponse = resend.ApiKeys.list()
+keys: resend.ApiKeys.ListResponse = resend.ApiKeys.list({"limit": 10})
 for key in keys["data"]:
     print(key["id"])
     print(key["name"])

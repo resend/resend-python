@@ -4,7 +4,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from resend import request
 from resend._base_response import BaseResponse
-from resend.pagination_helper import PaginationHelper
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 from ._segment import Segment
 
@@ -169,6 +169,7 @@ class Segments:
         Returns:
             ListResponse: A list of segment objects
         """
+        warn_list_without_limit("resend.Segments.list", params)
         base_path = "/segments"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -263,6 +264,7 @@ class Segments:
         Returns:
             ListResponse: A list of segment objects
         """
+        warn_list_without_limit("resend.Segments.list_async", params)
         base_path = "/segments"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)

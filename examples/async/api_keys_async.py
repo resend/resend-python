@@ -26,7 +26,7 @@ async def main() -> None:
     updated_key = await resend.ApiKeys.update_async(update_params)
     print(f"Updated api key: {updated_key['id']}")
 
-    keys: resend.ApiKeys.ListResponse = await resend.ApiKeys.list_async()
+    keys: resend.ApiKeys.ListResponse = await resend.ApiKeys.list_async({"limit": 10})
     for k in keys["data"]:
         print(k["id"])
         print(k["name"])

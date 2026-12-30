@@ -37,7 +37,7 @@ updated_domain: resend.Domains.UpdateDomainResponse = resend.Domains.update(
 )
 print(f"Updated domain: {updated_domain['id']}")
 
-domains: resend.Domains.ListResponse = resend.Domains.list()
+domains: resend.Domains.ListResponse = resend.Domains.list({"limit": 10})
 print(f"Found {len(domains['data'])} domains")
 print(f"Has more domains: {domains['has_more']}")
 if not domains["data"]:

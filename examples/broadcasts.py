@@ -74,7 +74,7 @@ if retrieved["status"] == "draft":
 else:
     print("Broadcast is not in draft status, cannot remove it.\n")
 
-list_response: resend.Broadcasts.ListResponse = resend.Broadcasts.list()
+list_response: resend.Broadcasts.ListResponse = resend.Broadcasts.list({"limit": 10})
 print("List of broadcasts !\n")
 print(f"Found {len(list_response['data'])} broadcasts")
 print(f"Has more broadcasts: {list_response['has_more']}")

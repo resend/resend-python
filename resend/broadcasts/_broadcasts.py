@@ -4,7 +4,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from resend import request
 from resend._base_response import BaseResponse
-from resend.pagination_helper import PaginationHelper
+from resend.pagination_helper import PaginationHelper, warn_list_without_limit
 
 from ._broadcast import Broadcast
 from ._broadcast_recipient import (BroadcastRecipient,
@@ -502,6 +502,7 @@ class Broadcasts:
         Returns:
             ListResponse: A list of broadcast objects
         """
+        warn_list_without_limit("resend.Broadcasts.list", params)
         base_path = "/broadcasts"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
@@ -699,6 +700,7 @@ class Broadcasts:
         Returns:
             ListResponse: A list of broadcast objects
         """
+        warn_list_without_limit("resend.Broadcasts.list_async", params)
         base_path = "/broadcasts"
         query_params = cast(Dict[Any, Any], params) if params else None
         path = PaginationHelper.build_paginated_path(base_path, query_params)
