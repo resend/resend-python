@@ -1,22 +1,36 @@
-from typing import Any, Dict, List, Mapping, Optional, Tuple, Union
-
-import httpx
+from typing import (TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Tuple,
+                    Union)
 
 from resend.http_client_async import AsyncHTTPClient
+
+if TYPE_CHECKING:
+    import httpx
+    import httpx2
+
+    AsyncClient = Union[httpx.AsyncClient, httpx2.AsyncClient]
+else:
+    try:
+        import httpx
+    except ImportError:
+        import httpx2 as httpx
+
+    AsyncClient = httpx.AsyncClient
 
 
 class HTTPXClient(AsyncHTTPClient):
     """
-    Async HTTP client implementation using the httpx library.
+    Async HTTP client implementation using the httpx library, or httpx2 when
+    httpx is not installed.
 
-    Pass an ``httpx.AsyncClient`` as ``client`` to reuse its connections across
-    requests. The caller owns that client and is responsible for closing it.
+    Pass an ``AsyncClient`` of either library as ``client`` to reuse its
+    connections across requests. The caller owns that client and is responsible
+    for closing it.
     """
 
     def __init__(
         self,
         timeout: Optional[int] = None,
-        client: Optional[httpx.AsyncClient] = None,
+        client: Optional[AsyncClient] = None,
     ):
         self._timeout = timeout
         self._client = client
@@ -45,7 +59,7 @@ class HTTPXClient(AsyncHTTPClient):
 
     async def _send(
         self,
-        client: httpx.AsyncClient,
+        client: AsyncClient,
         method: str,
         url: str,
         headers: Mapping[str, str],
@@ -53,7 +67,9 @@ class HTTPXClient(AsyncHTTPClient):
         files: Optional[Dict[str, Any]],
         data: Optional[Dict[str, str]],
     ) -> Tuple[bytes, int, Mapping[str, str]]:
-        timeout = httpx.USE_CLIENT_DEFAULT if self._timeout is None else self._timeout
+        options: Dict[str, Any] = {}
+        if self._timeout is not None:
+            options["timeout"] = self._timeout
         if files is not None:
             resp = await client.request(
                 method=method,
@@ -61,7 +77,7 @@ class HTTPXClient(AsyncHTTPClient):
                 headers=headers,
                 files=files,
                 data=data,
-                timeout=timeout,
+                **options,
             )
         else:
             resp = await client.request(
@@ -70,6 +86,6 @@ class HTTPXClient(AsyncHTTPClient):
                 headers=headers,
                 json=json if data is None else None,
                 data=data,
-                timeout=timeout,
+                **options,
             )
         return resp.content, resp.status_code, resp.headers

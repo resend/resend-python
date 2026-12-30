@@ -165,8 +165,9 @@ ResendHTTPClient = Union[HTTPClient, AsyncHTTPClient]
 # Sync HTTP client — always set, can be overridden with a custom HTTPClient.
 default_http_client: ResendHTTPClient = RequestsClient()
 
-# Async HTTP client — auto-detected if httpx is installed, can be overridden
-# with any AsyncHTTPClient subclass. Set to None if no async library is available.
+# Async HTTP client — auto-detected if httpx or httpx2 is installed, can be
+# overridden with any AsyncHTTPClient subclass. Set to None if no async library
+# is available.
 default_async_http_client: Optional[AsyncHTTPClient] = None
 _auto_async_http_client: Optional[AsyncHTTPClient] = None
 
@@ -388,7 +389,7 @@ __all__ = [
     "RequestsClient",
 ]
 
-# Add async exports and auto-detect async client if httpx is available
+# Add async exports and auto-detect async client if httpx or httpx2 is available
 try:
     from .async_request import AsyncRequest  # noqa: F401
     from .http_client_httpx import HTTPXClient  # noqa: F401

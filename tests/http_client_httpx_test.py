@@ -1,9 +1,13 @@
+import importlib
+import sys
 from typing import Any, List
 
 import httpx
+import httpx2
 import pytest
 
 import resend
+from resend import http_client_httpx
 from resend.exceptions import ResendError
 
 pytestmark = pytest.mark.asyncio
@@ -130,3 +134,49 @@ async def test_provided_client_timeout_is_kept_without_explicit_timeout() -> Non
         await resend.Emails.send_async(PARAMS)
 
     assert requests[0].extensions["timeout"]["read"] == 30
+
+
+async def test_provided_httpx2_client_is_used_with_its_own_timeout() -> None:
+    requests: List[httpx2.Request] = []
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        requests.append(request)
+        return httpx2.Response(200, json={"id": "email_1"})
+
+    async with httpx2.AsyncClient(
+        timeout=30, transport=httpx2.MockTransport(respond)
+    ) as client:
+        resend.default_async_http_client = resend.HTTPXClient(client=client)
+        email = await resend.Emails.send_async(PARAMS)
+
+    assert email["id"] == "email_1"
+    assert requests[0].extensions["timeout"]["read"] == 30
+
+
+async def test_httpx2_is_used_when_httpx_is_not_installed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requests: List[httpx2.Request] = []
+    real_async_client = httpx2.AsyncClient
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        requests.append(request)
+        return httpx2.Response(200, json={"id": "email_1"})
+
+    def isolated_client(*args: Any, **kwargs: Any) -> httpx2.AsyncClient:
+        kwargs["transport"] = httpx2.MockTransport(respond)
+        return real_async_client(*args, **kwargs)
+
+    try:
+        with monkeypatch.context() as patched:
+            patched.setattr(httpx2, "AsyncClient", isolated_client)
+            patched.setitem(sys.modules, "httpx", None)
+            resend.default_async_http_client = importlib.reload(
+                http_client_httpx
+            ).HTTPXClient()
+            email = await resend.Emails.send_async(PARAMS)
+    finally:
+        importlib.reload(http_client_httpx)
+
+    assert email["id"] == "email_1"
+    assert len(requests) == 1
