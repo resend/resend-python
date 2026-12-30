@@ -28,6 +28,7 @@ setup(
     install_requires=install_requires,
     extras_require={
         "async": ["httpx>=0.25.1"],
+        "httpx2": ["httpx2>=2.0.0"],
     },
     zip_safe=False,
     python_requires=">=3.10",

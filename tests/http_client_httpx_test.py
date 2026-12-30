@@ -1,6 +1,9 @@
+import subprocess
+import sys
 from typing import Any, List
 
 import httpx
+import httpx2
 import pytest
 
 import resend
@@ -130,3 +133,51 @@ async def test_provided_client_timeout_is_kept_without_explicit_timeout() -> Non
         await resend.Emails.send_async(PARAMS)
 
     assert requests[0].extensions["timeout"]["read"] == 30
+
+
+async def test_provided_httpx2_client_is_used_with_its_own_timeout() -> None:
+    requests: List[httpx2.Request] = []
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        requests.append(request)
+        return httpx2.Response(200, json={"id": "email_1"})
+
+    async with httpx2.AsyncClient(
+        timeout=30, transport=httpx2.MockTransport(respond)
+    ) as client:
+        resend.default_async_http_client = resend.HTTPXClient(client=client)
+        email = await resend.Emails.send_async(PARAMS)
+
+    assert email["id"] == "email_1"
+    assert requests[0].extensions["timeout"]["read"] == 30
+
+
+async def test_provided_httpx2_client_request_error_raises_runtime_error() -> None:
+    def fail(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("connection refused", request=request)
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(fail)) as client:
+        with pytest.raises(RuntimeError):
+            await resend.HTTPXClient(client=client).request(
+                method="get", url="https://test.invalid/emails", headers={}
+            )
+
+
+def test_async_calls_work_when_only_httpx2_is_installed() -> None:
+    script = """
+import asyncio, sys
+sys.modules["httpx"] = None
+import httpx2, resend
+
+def respond(request):
+    return httpx2.Response(200, json={"id": "email_1"})
+
+real_async_client = httpx2.AsyncClient
+httpx2.AsyncClient = lambda **kwargs: real_async_client(
+    transport=httpx2.MockTransport(respond), **kwargs
+)
+resend.api_key = "re_test"
+email = asyncio.run(resend.Emails.send_async(%r))
+assert email["id"] == "email_1"
+""" % (PARAMS,)
+    subprocess.run([sys.executable, "-c", script], check=True)

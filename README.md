@@ -65,6 +65,14 @@ The SDK supports async operations via `httpx`. Install the async extra:
 pip install resend[async]
 ```
 
+To use [`httpx2`](https://github.com/pydantic/httpx2) instead, install the `httpx2` extra:
+
+```bash
+pip install "resend[httpx2]"
+```
+
+If both libraries are installed, the automatic client uses `httpx`.
+
 Once installed, async methods (suffixed with `_async`) work automatically — no extra setup needed:
 
 ```py
@@ -102,8 +110,8 @@ resend.default_async_http_client = resend.HTTPXClient(timeout=60)
 ```
 
 By default, `HTTPXClient` opens a new connection for every request. To reuse
-connections, pass your own `httpx.AsyncClient`. You own its lifecycle, so close
-it when you're done:
+connections, pass your own `httpx.AsyncClient` or `httpx2.AsyncClient`. You own
+its lifecycle, so close it when you're done:
 
 ```py
 import httpx
@@ -120,7 +128,7 @@ in this order:
 
 1. A replacement client assigned to `resend.default_async_http_client`.
 2. An `AsyncHTTPClient` assigned to `resend.default_http_client`.
-3. The automatic `HTTPXClient`, if httpx is installed.
+3. The automatic `HTTPXClient`, if httpx or httpx2 is installed.
 
 Setting `resend.default_async_http_client = None` still permits the legacy
 fallback. Prefer the dedicated async setting for new code, so the sync client
