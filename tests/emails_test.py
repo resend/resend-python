@@ -1165,3 +1165,41 @@ class TestEmailsRequestBody(TestCase):
 
         _, kwargs = self.mock_client.request.call_args
         assert kwargs["json"]["topic_id"] == "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
+
+    def test_share_defaults_to_empty_json_body(self) -> None:
+        self.mock_client.request.return_value = (
+            b'{"object": "email", "id": "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794", '
+            b'"url": "https://resend.com/share/49a3999c-0ce1-4ea6-ab68-afcd6dc2e794"}',
+            200,
+            {"Content-Type": "application/json"},
+        )
+        resend.Emails.share(email_id="49a3999c-0ce1-4ea6-ab68-afcd6dc2e794")
+
+        _, kwargs = self.mock_client.request.call_args
+        assert kwargs["method"] == "post"
+        assert (
+            kwargs["url"]
+            == "https://api.resend.com/emails/49a3999c-0ce1-4ea6-ab68-afcd6dc2e794/share"
+        )
+        assert kwargs["json"] == {}
+
+    def test_share_sends_expires_in_body(self) -> None:
+        self.mock_client.request.return_value = (
+            b'{"object": "email", "id": "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794", '
+            b'"url": "https://resend.com/share/49a3999c-0ce1-4ea6-ab68-afcd6dc2e794"}',
+            200,
+            {"Content-Type": "application/json"},
+        )
+        params: resend.Emails.ShareParams = {"expires_in": "10m"}
+        resend.Emails.share(
+            email_id="49a3999c-0ce1-4ea6-ab68-afcd6dc2e794",
+            params=params,
+        )
+
+        _, kwargs = self.mock_client.request.call_args
+        assert kwargs["method"] == "post"
+        assert (
+            kwargs["url"]
+            == "https://api.resend.com/emails/49a3999c-0ce1-4ea6-ab68-afcd6dc2e794/share"
+        )
+        assert kwargs["json"] == {"expires_in": "10m"}
